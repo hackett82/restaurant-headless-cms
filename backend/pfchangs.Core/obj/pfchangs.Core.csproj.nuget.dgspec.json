@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Repos\\pfchangs website 4.0\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {}
+    "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {}
   },
   "projects": {
-    "C:\\Repos\\pfchangs website 4.0\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {
+    "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Repos\\pfchangs website 4.0\\backend\\pfchangs.Core\\pfchangs.Core.csproj",
+        "projectUniqueName": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj",
         "projectName": "pfchangs.Core",
-        "projectPath": "C:\\Repos\\pfchangs website 4.0\\backend\\pfchangs.Core\\pfchangs.Core.csproj",
+        "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj",
         "packagesPath": "C:\\Users\\brian.hackett\\.nuget\\packages\\",
-        "outputPath": "C:\\Repos\\pfchangs website 4.0\\backend\\pfchangs.Core\\obj\\",
+        "outputPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
