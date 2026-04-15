@@ -1,0 +1,6 @@
+@pfchangs.Api_HostAddress = http://localhost:5174
+
+GET {{pfchangs.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
