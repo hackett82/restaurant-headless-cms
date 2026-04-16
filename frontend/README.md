@@ -1,42 +1,239 @@
-# sv
+# PF Chang's Website — Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+SvelteKit TypeScript application. Renders the public-facing website and the internal CMS admin. All data comes from the .NET API at `/backend` — there is no direct database access from this layer.
 
-## Creating a project
+---
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Tech Stack
 
-```sh
-# create a new project
-npx sv create my-app
+| Concern | Choice |
+|---|---|
+| Framework | SvelteKit 2 + Svelte 5 (runes mode) |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` |
+| Unit tests | Vitest + `@testing-library/svelte` |
+| E2E tests | Playwright |
+| Linting | ESLint + `eslint-plugin-svelte` |
+| Formatting | Prettier + `prettier-plugin-svelte` |
+
+---
+
+## Prerequisites
+
+- Node.js 20+
+- The .NET API running on `http://localhost:5000` (see `/backend/README.md`)
+- A `.env` file in this directory (see setup below)
+
+---
+
+## Environment Setup
+
+Create `frontend/.env` (gitignored):
+
+```
+PUBLIC_API_URL=http://localhost:5000
 ```
 
-To recreate this project with the same configuration:
+An `.env.example` is committed with placeholder values. Copy it to get started:
 
-```sh
-# recreate this project
-npx sv@0.15.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright --install npm .
+```bash
+cp .env.example .env
 ```
 
-## Developing
+---
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Running Locally
 
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```bash
+npm install
+npm run dev        # SvelteKit dev server → http://localhost:5173
 ```
 
-## Building
+Start the .NET API first. SvelteKit's `+page.server.ts` load functions call it on every request — the site will throw on load if the API is unreachable.
 
-To create a production version of your app:
+---
 
-```sh
-npm run build
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start dev server with HMR on port 5173 |
+| `npm run build` | Production build (output in `.svelte-kit/output`) |
+| `npm run preview` | Preview the production build locally |
+| `npm run check` | TypeScript + Svelte type check (zero errors required) |
+| `npm run lint` | Prettier + ESLint check |
+| `npm run format` | Auto-format all files |
+| `npm run test:unit` | Vitest unit + component tests |
+| `npm run test:e2e` | Playwright end-to-end tests |
+
+CI runs `npm run check` and `npm run build` on every push. Both must pass cleanly.
+
+---
+
+## Project Structure
+
+```
+src/
+├── app.css                         Tailwind entry + PF Chang's brand tokens
+├── app.d.ts                        SvelteKit ambient types
+├── lib/
+│   ├── server/
+│   │   └── api.ts                  ★ Typed API client — all .NET API calls go here
+│   ├── components/
+│   │   └── ui/
+│   │       └── PageMeta.svelte     <svelte:head> wrapper (title, description, noindex)
+│   └── vitest-examples/            Scaffold examples (can be deleted)
+└── routes/
+    ├── +layout.svelte              Root layout — imports app.css, sets favicon
+    ├── +page.svelte                Homepage (hero carousel, LTO cards, footer)
+    ├── +page.server.ts             Homepage load — fetches page + promotions from API
+    ├── +error.svelte               Branded error page (404 / 5xx variants)
+    ├── admin/
+    │   ├── +page.svelte            CMS dashboard — links to page editors
+    │   └── pages/
+    │       └── home/
+    │           ├── +page.svelte    Homepage hero editor (6 text inputs)
+    │           └── +page.server.ts load + save form action → PUT /api/pages/home
+    └── demo/                       Scaffold demo pages (can be deleted)
 ```
 
-You can preview the production build with `npm run preview`.
+---
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Brand Tokens (`src/app.css`)
+
+```css
+:root {
+  --pfc-red:   #c8102e;   /* primary red — buttons, links, accents */
+  --pfc-gold:  #b8962e;   /* gold — hero CTA buttons */
+  --pfc-dark:  #1a1a1a;   /* near-black — nav, footer backgrounds */
+  --pfc-cream: #f5f0e8;   /* warm off-white — section backgrounds */
+}
+```
+
+> **Note:** Recon from the live site confirms the actual button red is `#a6262f` (`rgb(166, 38, 47)`). The homepage `+page.svelte` overrides `--pfc-red` in its own `<style>` block with the recon value. `app.css` should be updated to `#a6262f` before production.
+
+Always reference tokens via CSS custom properties (`var(--pfc-red)`) or Tailwind arbitrary values (`text-[var(--pfc-red)]`). Never hardcode hex values in components.
+
+---
+
+## API Client (`src/lib/server/api.ts`)
+
+**Server-only.** Lives in `src/lib/server/` — importing it from a `.svelte` file will cause a build error.
+
+All `.NET API` calls go through this module. It:
+- Reads `PUBLIC_API_URL` from the environment
+- Parses the `{ success, data, error }` response envelope
+- Throws typed `ApiError` on non-success responses
+
+```typescript
+// ✅ Correct — in +page.server.ts
+import { fetchPage, fetchPromotions } from '$lib/server/api';
+
+export const load = async () => {
+  const [page, promotions] = await Promise.all([
+    fetchPage('home'),
+    fetchPromotions({ domain: 'homepage', active: true }),
+  ]);
+  return { page, promotions };
+};
+```
+
+```typescript
+// ❌ Wrong — never call the API from a .svelte file
+const res = await fetch(`${PUBLIC_API_URL}/api/pages/home`);
+```
+
+### Available functions
+
+| Function | Method | Endpoint |
+|---|---|---|
+| `fetchPage(slug)` | GET | `/api/pages/{slug}` |
+| `fetchPromotions({ domain, active? })` | GET | `/api/promotions` |
+| `updatePageHeroFields(slug, fields)` | PUT | `/api/pages/{slug}` |
+
+---
+
+## Homepage (`src/routes/+page.svelte`)
+
+Rebuilt from live-site recon (`recon/content.md`, `recon/computed-styles.css`). Key sections:
+
+| Section | Implementation |
+|---|---|
+| Nav | Fixed black bar, 80px, pure HTML + Svelte state for mobile/dropdown |
+| Hero | Pure CSS radio-input carousel — 3 slides (video, Wine Wednesday, Lunch Specials) |
+| LTO cards | "Flavor in Bloom Menu" — horizontal scroll, 8 dishes, `/images/live/` assets |
+| Wine Wednesday | Two-column editorial promo |
+| Rewards | `.celebration-container` with badge image |
+| Footer | 4 columns + social icons + legal row |
+
+**Hero video slide text** (headline, subheading, CTA labels and URLs) is loaded from the API (`GET /api/pages/home`) so it is editable via the CMS admin. All other content is hardcoded from recon.
+
+Downloaded live-site assets are in `static/images/live/`. Recon screenshots are in `static/images/recon/`.
+
+---
+
+## CMS Admin (`src/routes/admin/`)
+
+Minimal proof-of-concept. No auth guard in the PoC — add `src/routes/admin/+layout.server.ts` before production.
+
+| Route | Purpose |
+|---|---|
+| `/admin` | Dashboard — lists editable pages |
+| `/admin/pages/home` | Homepage hero editor — 6 text inputs, saves via PUT /api/pages/home |
+
+### CMS loop
+1. Edit hero fields at `/admin/pages/home`
+2. Click **Save**
+3. Reload `/` — hero video slide reflects the change immediately
+
+---
+
+## Error Pages (`src/routes/+error.svelte`)
+
+Standalone branded page — **no nav, no footer** (matching live pfchangs.com 404 behaviour confirmed via recon).
+
+| Status | Headline | CTA |
+|---|---|---|
+| 404 | Page Not Found | Home → `/` |
+| 5xx | We Will Be Right Back | Go Home → `/` |
+
+Always `noindex`. Zero fetch calls. Renders correctly even when the API is unreachable.
+
+---
+
+## PageMeta Component
+
+Required on every public route. Wraps `<svelte:head>`.
+
+```svelte
+<PageMeta
+  title="P.F. Chang's | Handcrafted Food"
+  description="..."
+  canonical="https://pfchangs.com/"
+/>
+
+<!-- Admin and error pages always noindex -->
+<PageMeta title="Edit Home Page — Admin" noindex={true} />
+```
+
+---
+
+## Static Assets
+
+```
+static/
+├── images/
+│   ├── live/        35 images downloaded from pfchangs.com during recon
+│   └── recon/       Playwright screenshots at 1280px, 768px, 375px
+└── favicon.png
+```
+
+---
+
+## Key Rules (see also `frontend-CLAUDE.md`)
+
+- **Never call the API from `.svelte` files** — use `+page.server.ts` only
+- **Never store the JWT in localStorage** — httpOnly cookie only (not yet implemented in PoC)
+- **No toast store** — use SvelteKit form action return values for feedback
+- **No `adapter-static`** — SSR is required for httpOnly cookies
+- **All admin pages** must have `noindex={true}` on `PageMeta`
