@@ -20,13 +20,13 @@ backend/
 ├── PFChangs.Infrastructure/    Data + external services layer
 │   ├── Data/
 │   │   ├── AppDbContext.cs
-│   │   ├── Migrations/
+│   │   ├── Migrations/         NEVER edit these files by hand — see EF Core rules
 │   │   ├── DataSeeder.cs
 │   │   └── AuditLogInterceptor.cs
 │   ├── Repositories/           IRepository implementations
 │   ├── Services/
 │   │   ├── OloService.cs       Implements IOloService
-│   │   ├── MockPunchhService.cs Implements IPunchhService (no-op fixture data)
+│   │   ├── MockPunchhService.cs Implements IPunchhService (fixture data)
 │   │   ├── PunchhService.cs    Implements IPunchhService (real Punchh API)
 │   │   ├── NullEmailService.cs Implements IEmailService (no-op)
 │   │   ├── SmtpEmailService.cs Implements IEmailService (MailKit)
@@ -248,19 +248,47 @@ All validation logic belongs in a `AbstractValidator<T>` class in Core.
 
 ## EF Core Conventions
 
+### CRITICAL: Never write migration files by hand
+
+**This is the most important rule in this file.** Hand-written migration files
+compile without errors but are silently skipped by the EF Core runtime migrator.
+The result is a mismatch between the C# entity model and the actual database
+schema — a class of bug that is extremely difficult to diagnose because no error
+is thrown at startup or at query time.
+
+```bash
+# CORRECT — always generate migrations with the CLI
+dotnet ef migrations add AddLocationContentFields \
+  --project PFChangs.Infrastructure \
+  --startup-project PFChangs.Api
+
+# WRONG — never create files in Migrations/ directly
+# Never copy-paste from another migration and edit it
+# Never write EF Core migration syntax by hand
+```
+
+**Recovery procedure** if a hand-written migration exists:
+1. Delete the hand-written `.cs` file from `Migrations/`
+2. Run `dotnet ef migrations add {SameName} --project PFChangs.Infrastructure --startup-project PFChangs.Api`
+3. Review the generated `Up()` and `Down()` to confirm they match the intended change
+4. Commit the generated file
+
 ### Migration naming
-```
-dotnet ef migrations add {PascalCaseDescriptiveName} --project PFChangs.Infrastructure --startup-project PFChangs.Api
-```
+Migration names must be descriptive PascalCase describing the schema change:
 
-Migration names must be descriptive. Examples of correct names:
-- `InitialCreate`
-- `AddLocationContentFields`
-- `AddFullTextSearchIndexes`
-- `AddPunchhUserIdToIdentity`
-- `AddImageAssetTable`
+| Correct | Wrong |
+|---|---|
+| `AddLocationContentFields` | `Update` |
+| `AddFullTextSearchIndexes` | `Fix` |
+| `AddPunchhUserIdToIdentity` | `Migration1` |
+| `AddImageAssetTable` | `Change` |
 
-Never name a migration `Update`, `Fix`, `Change`, or `Migration1`.
+### Complete migration list (in order)
+1. `InitialCreate`
+2. `AddLocationContentFields`
+3. `AddFullTextSearchIndexes`
+4. `AddPunchhUserIdToIdentity`
+5. `AddImageAssetTable`
 
 ### Auto-migration on startup
 `MigrationHostedService` calls `context.Database.MigrateAsync()` on startup.
@@ -281,6 +309,52 @@ with: `UserId`, `UserEmail`, `Action`, `EntityType`, `EntityId`,
 
 Audit log rows are immutable. There is no `UPDATE` or `DELETE` on `AdminAuditLog`.
 The repository for audit log is read-only (`IReadOnlyList<AdminAuditLog>`).
+
+---
+
+## Page Entity — Homepage CMS Fields
+
+The `Page` entity includes these fields to support the homepage CMS proof of
+concept. All six are editable via the admin and must be exposed in `PageDto`:
+
+```csharp
+// PFChangs.Core/Entities/Page.cs — CMS-editable hero fields
+public string HeroHeadline { get; set; } = string.Empty;
+public string HeroSubheading { get; set; } = string.Empty;
+public string HeroCTAPrimaryText { get; set; } = string.Empty;
+public string HeroCTAPrimaryUrl { get; set; } = string.Empty;
+public string HeroCTASecondaryText { get; set; } = string.Empty;
+public string HeroCTASecondaryUrl { get; set; } = string.Empty;
+```
+
+`PagesController` must expose both GET and PUT for these fields:
+
+```csharp
+// GET /api/pages/{slug} — already exists, returns PageDto including hero fields
+
+// PUT /api/pages/{slug} — add this action
+[HttpPut("{slug}")]
+public async Task<ActionResult<ApiResponse<PageDto>>> UpdatePage(
+    string slug, UpdatePageRequest request)
+{
+    var page = await _pageRepo.GetBySlugIncludingUnpublishedAsync(slug);
+    if (page is null) return NotFound(ApiResponse<PageDto>.Fail(
+        new() { ["slug"] = ["Page not found."] }));
+
+    page.HeroHeadline       = request.HeroHeadline;
+    page.HeroSubheading     = request.HeroSubheading;
+    page.HeroCTAPrimaryText = request.HeroCTAPrimaryText;
+    page.HeroCTAPrimaryUrl  = request.HeroCTAPrimaryUrl;
+    page.HeroCTASecondaryText = request.HeroCTASecondaryText;
+    page.HeroCTASecondaryUrl  = request.HeroCTASecondaryUrl;
+
+    await _pageRepo.SaveAsync();
+    return Ok(ApiResponse<PageDto>.Ok(page.ToDto()));
+}
+```
+
+The `DataSeeder` must populate these fields for the `home` slug with the exact
+text values from `recon/content.md`.
 
 ---
 
@@ -322,6 +396,33 @@ refresh tokens for a user on password change.
 
 The JWT secret comes from Key Vault in production (`Jwt--Secret`). Never commit
 a real secret to `appsettings.Example.json`.
+
+---
+
+## Verifying API Endpoints Locally
+
+Use one of these three methods to verify endpoints are working — no additional
+tooling required:
+
+**Swagger UI (recommended):** `http://localhost:5000/swagger`
+Click an endpoint, "Try it out", enter params, "Execute". Shows the full request
+and response including status codes and headers.
+
+**Browser address bar (GET requests only):**
+```
+http://localhost:5000/api/pages/home
+http://localhost:5000/api/promotions?domain=homepage&active=true
+```
+
+**curl (built into Windows 10/11):**
+```cmd
+curl http://localhost:5000/api/pages/home
+curl "http://localhost:5000/api/promotions?domain=homepage&active=true"
+```
+
+The API port is whatever appears in the `Now listening on:` line in the terminal
+where `dotnet run` is running. Check `Properties/launchSettings.json` →
+`applicationUrl` if the terminal output has scrolled away.
 
 ---
 
@@ -448,6 +549,8 @@ If the wrong secret is provided, return 401 with a generic message only.
   under `Seed:AdminPassword` and `Seed:EditorPassword` — never hardcoded
 - Seed data must populate all 22 Location columns for all 5 seeded locations
 - Seed data must include ImageAsset records with `AltText` populated
+- Seed data must populate the `home` Page slug with the exact hero text from
+  `recon/content.md` — do not invent placeholder text
 - Never call `DataSeeder` in production (check `env.IsDevelopment()`)
 
 ---
@@ -487,3 +590,5 @@ rely on client-side role checks as the only guard.
 | `[AllowAnonymous]` on any admin endpoint | Admin endpoints are always authenticated |
 | Audit log rows with UPDATE or DELETE | Audit log is append-only |
 | `DataSeeder` running in production | Gate behind `env.IsDevelopment()` |
+| Hand-written migration files in `Migrations/` | Use `dotnet ef migrations add` — see EF Core section |
+| Placeholder text in seed data | Use exact content from `recon/content.md` |

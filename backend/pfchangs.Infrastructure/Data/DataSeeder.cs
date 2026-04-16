@@ -7,47 +7,68 @@ public static class DataSeeder
 {
     public static async Task SeedAsync(AppDbContext db)
     {
-        if (await db.Pages.AnyAsync())
-            return;
+        await SeedHomePageAsync(db);
+        await SeedPromotionsAsync(db);
+    }
 
-        var heroJson = """
-            {
-              "headline": "It's a Great Day for P.F. Chang's",
-              "subheading": "Asian-inspired dishes made from scratch every day using bold ingredients"
-            }
-            """;
+    private static async Task SeedHomePageAsync(AppDbContext db)
+    {
+        var homePage = await db.Pages.FirstOrDefaultAsync(p => p.Slug == "home");
 
-        db.Pages.Add(new Page
+        if (homePage is null)
         {
-            Slug = "home",
-            Title = "P.F. Chang's | Asian Inspired | Chinese Food Restaurant",
-            HeroJson = heroJson,
-            SectionsJson = "[]",
-            IsPublished = true
-        });
+            homePage = new Page
+            {
+                Slug = "home",
+                Title = "P.F. Chang's | Handcrafted Food | Dine-In, To Go & Catering",
+                HeroJson = """{"backgroundImage": "/images/live/wine-wed-web.jpg"}""",
+                SectionsJson = BuildSectionsJson(),
+                IsPublished = true
+            };
+            db.Pages.Add(homePage);
+        }
+
+        // Backfill CMS hero fields whether page is new or already existed
+        if (string.IsNullOrEmpty(homePage.HeroCTAPrimaryText))
+        {
+            homePage.HeroHeadline = "Handcrafted Food. Handcrafted Experiences.";
+            homePage.HeroSubheading = "Bold Asian flavors, wok-fired classics, and legendary dishes.";
+            homePage.HeroCTAPrimaryText = "Make a Reservation";
+            homePage.HeroCTAPrimaryUrl = "/reservations";
+            homePage.HeroCTASecondaryText = "Order Now";
+            homePage.HeroCTASecondaryUrl = "https://order.pfchangs.com/";
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedPromotionsAsync(AppDbContext db)
+    {
+        if (await db.Promotions.AnyAsync())
+            return;
 
         db.Promotions.AddRange(
             new Promotion
             {
-                Title = "Happy Hour",
-                Body = "Join us Monday–Friday from 3–6 PM for half-price appetizers and drink specials.",
-                ImageUrl = "/images/promos/happy-hour.jpg",
+                Title = "Flavor in Bloom",
+                Body = "Celebrate the season with P.F. Chang's limited-time Flavor in Bloom menu — fresh, vibrant dishes inspired by cherry blossom season.",
+                ImageUrl = "/images/live/wine-wed-home.jpg",
                 Domain = "homepage",
                 IsActive = true
             },
             new Promotion
             {
-                Title = "Lunar New Year",
-                Body = "Celebrate the Year of the Snake with our limited-time Lunar New Year menu.",
-                ImageUrl = "/images/promos/lunar-new-year.jpg",
+                Title = "Wine Wednesday",
+                Body = "Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Bring your friends or coworkers and unwind with your favorite pours.",
+                ImageUrl = "/images/live/wine-wed-home.jpg",
                 Domain = "homepage",
                 IsActive = true
             },
             new Promotion
             {
-                Title = "P.F. Chang's For Two",
-                Body = "Treat someone special to a two-course dinner built for sharing.",
-                ImageUrl = "/images/promos/for-two.jpg",
+                Title = "Lunch Specials",
+                Body = "Enjoy lunch specials starting at $13.99*. Available Monday–Friday during lunch hours at participating locations.",
+                ImageUrl = "/images/live/lunch_specials_web.jpg",
                 Domain = "homepage",
                 IsActive = true
             }
@@ -55,4 +76,39 @@ public static class DataSeeder
 
         await db.SaveChangesAsync();
     }
+
+    private static string BuildSectionsJson() => """
+        [
+          {
+            "type": "menu-card-carousel",
+            "heading": "Flavor in Bloom Menu",
+            "items": [
+              { "name": "Miso Lobster Dumplings",     "imageUrl": "/images/live/miso-lobster-dumpling-new.jpg" },
+              { "name": "Butternut Squash Dumplings", "imageUrl": "/images/live/butternut-squash-dumpling.jpg" },
+              { "name": "Mandarin Crunch Salad",      "imageUrl": "/images/live/mandarincrunchsalad.jpg" },
+              { "name": "Firecracker Shrimp",         "imageUrl": "/images/live/firecracker_shrimp_1200x800.jpg" },
+              { "name": "Miso Glazed Salmon",         "imageUrl": "/images/live/misoglazedsalmon-1200x800213e2546-2aaf-40c0-a743-d6611637abf5.jpg" },
+              { "name": "Chicken With Broccoli",      "imageUrl": "/images/live/chicken_w_broccoli_1200x800.jpg" },
+              { "name": "Banana Spring Rolls",        "imageUrl": "/images/live/banana-spring-rolls9a697d9f-ddc7-4685-ba6c-9d6e3678109c.jpg" },
+              { "name": "New York-Style Cheesecake",  "imageUrl": "/images/live/new-york-style-cheesecake34eab6d6-30a8-4153-b273-1cc4fbdea528.jpg" }
+            ]
+          },
+          {
+            "type": "editorial-promo",
+            "heading": "Join Us For Wine Wednesday",
+            "body": "Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Reserve a table today!",
+            "cta": { "label": "LEARN MORE", "href": "/offers/wine-wednesday", "variant": "red" },
+            "imageUrl": "/images/live/wine-wed-home.jpg",
+            "imageAlt": "Friends toasting with wine glasses at P.F. Chang's"
+          },
+          {
+            "type": "rewards-signup",
+            "heading": "More Flavors. More Rewards.",
+            "body": "Sign up for 10% back in Chang's Ca$h\u00ae on all eligible purchases, free edamame every time you dine-in, a birthday reward, & exclusive VIP surprises!",
+            "finePrint": "*Terms & conditions apply.",
+            "cta": { "label": "SIGN UP NOW", "href": "/rewards", "variant": "red" },
+            "badgeImageUrl": "/images/live/rewards-homepageimage-oct2025-250kb.jpg"
+          }
+        ]
+        """;
 }

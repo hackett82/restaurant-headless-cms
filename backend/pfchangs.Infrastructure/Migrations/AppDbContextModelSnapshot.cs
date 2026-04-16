@@ -34,6 +34,24 @@ namespace pfchangs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("HeroHeadline")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroSubheading")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroCTAPrimaryText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroCTAPrimaryUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroCTASecondaryText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroCTASecondaryUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 

@@ -13,6 +13,12 @@ they are building.
 ├── frontend/          SvelteKit TypeScript application (public site + admin)
 ├── backend/           .NET 8 C# solution (Web API + Core + Infrastructure + Tests)
 ├── recon/             Phase 1 reconnaissance output (screenshots, design tokens, notes)
+│   ├── screenshots/           Playwright captures at 1280px, 768px, 375px
+│   ├── homepage-full.html     Complete rendered HTML from live site
+│   ├── homepage-notes.md      Design tokens, layout structure, corrections
+│   ├── computed-styles.css    Computed CSS values from live site
+│   ├── content.md             Exact text content from live site
+│   └── image-urls.txt         All image URLs extracted from live site
 ├── specs/             Component specifications per domain
 ├── docker-compose.yml Local dev: SQL Server + .NET API containers
 ├── .github/workflows/ CI: build + test both projects on push to main
@@ -62,6 +68,24 @@ Maps server key, PreviewSecret) live in Azure Key Vault in production and in
 `/frontend` is also gitignored. Both `.env.example` and
 `appsettings.Example.json` are committed with placeholder values only.
 
+### 7. Never write EF Core migration files by hand
+Always use `dotnet ef migrations add {PascalCaseName}` from `backend/`.
+Hand-written migrations compile but are silently skipped by the runtime migrator,
+corrupting database state in ways that are extremely difficult to diagnose.
+
+```bash
+# CORRECT — always generate migrations with the CLI
+dotnet ef migrations add AddLocationContentFields \
+  --project PFChangs.Infrastructure \
+  --startup-project PFChangs.Api
+
+# WRONG — never create or edit files in Migrations/ by hand
+```
+
+If a migration was hand-written and needs to be fixed: delete it, run
+`dotnet ef migrations add` with the same name, then verify the generated
+`Up()` and `Down()` methods match the intended schema change before committing.
+
 ---
 
 ## Directory Ownership
@@ -73,6 +97,7 @@ Maps server key, PreviewSecret) live in Azure Key Vault in production and in
 | `/backend/PFChangs.Infrastructure` | Data layer | `PFChangs.Core`, EF Core, MailKit, ImageSharp |
 | `/backend/PFChangs.Api` | API layer | `PFChangs.Core`, `PFChangs.Infrastructure`, ASP.NET Core |
 | `/backend/PFChangs.Tests` | Test layer | All three backend projects, NSubstitute, xUnit |
+| `/recon` | Read-only reference | Never imported — used only as build agent reference material |
 
 Cross-directory imports that violate this table are never permitted.
 
@@ -91,6 +116,7 @@ Examples:
   feat(backend): add PagesController with preview bypass
   fix(frontend): correct PageMeta canonical URL construction
   chore(infra): add robots.txt to SvelteKit static directory
+  chore(recon): Phase 1 homepage reconnaissance second pass
   test(backend): add xUnit tests for OloService basket creation
 ```
 
@@ -120,6 +146,42 @@ branches to avoid merge conflicts.
 The SvelteKit dev server reads `PUBLIC_API_URL=http://localhost:5000` from
 `frontend/.env`. This must be set before starting the frontend.
 
+**Finding the .NET API port:** the port is printed to the terminal on startup:
+`Now listening on: http://localhost:5000`
+If the port shown differs from 5000, update `frontend/.env` to match before
+starting the frontend. You can also check
+`backend/PFChangs.Api/Properties/launchSettings.json` → `applicationUrl`.
+
+---
+
+## Scaffolding Notes (learned during PoC)
+
+When scaffolding the SvelteKit project, use `minimal` not `skeleton`:
+
+```bash
+# CORRECT — current SvelteKit CLI template name
+npx sv create frontend --template minimal --types typescript
+
+# WRONG — 'skeleton' was renamed and will error
+npx sv create frontend --template skeleton --types typescript
+```
+
+The repo directory must have no spaces in its path on Windows. Spaces in folder
+names cause CMD path parsing failures with Node, dotnet CLI, and git hooks.
+
+```
+# CORRECT
+C:\Repos\pfchangs-website\
+
+# WRONG — spaces cause intermittent failures on Windows
+C:\Repos\pfchangs website 4.0\
+```
+
+The `claude` command must be run from inside the repo directory and from a
+terminal opened after `npm install -g @anthropic-ai/claude-code` was run.
+PATH changes from a global npm install do not take effect in terminals that
+were already open.
+
 ---
 
 ## CI Pipeline (`.github/workflows/ci.yml`)
@@ -134,15 +196,95 @@ No merge to `main` if any step fails.
 
 ---
 
+## Phase 1 Recon — Instructions for Build Agents
+
+Before building any public-facing component, the Playwright Chrome MCP recon
+agent must have run and populated `/recon`. Build agents must read these files
+before writing any component code. **Do not invent layout, colors, copy, or
+asset URLs. Everything visible to users must come from recon files or the PRD.**
+
+Key files to read:
+- `recon/homepage-notes.md` — corrected design tokens, typography, colors,
+  hero structure, nav links. Authoritative source of truth for all visual decisions.
+- `recon/computed-styles.css` — computed CSS values captured from live site
+- `recon/content.md` — exact text content (hero headline, subheading, CTAs,
+  nav links, footer columns, video URL)
+- `recon/homepage-full.html` — complete rendered HTML from live site
+- `recon/screenshots/` — visual reference at 1280px, 768px, 375px
+
+### Confirmed corrections from second recon pass
+These corrections were captured on the second Playwright pass and must override
+any earlier assumptions:
+
+```css
+/* Typography — was missing entirely from first pass */
+h1, h2          { text-transform: uppercase; }
+h1              { line-height: 60px; }
+h2              { line-height: 54px; }
+p, body         { font-weight: 500; line-height: 27px; }
+nav a           { font-weight: 700; }
+```
+
+```css
+/* Corrected brand tokens — these exact values confirmed from computed styles */
+--pfc-red:   #a6262f;   /* was incorrectly documented as #C8102E */
+--pfc-gold:  #a17c32;   /* was incorrectly documented as #B8962E */
+```
+
+Structural corrections:
+- `<header>` is transparent (`rgba(0,0,0,0)`). The visible black bar is the
+  `<nav>` child (`rgb(0,0,0)`). These are separate elements.
+- Hero Slide 1 is the "Flavor in Bloom" campaign (`pfc-bloom-web.mp4`).
+  Wine Wednesday is Slide 2.
+- Video assets live at `/videos/default-source/…` (separate path from images).
+- Mobile (375px): hero video does not autoplay — shows a static branded image.
+- Nav does NOT include "Offers" (`/offers`) or "Beverages" (`/beverages`) links.
+  They are absent from the live DOM.
+- Two red button classes exist: `button button--solid-red` (mobile Order Now)
+  and `button button-red` (desktop CTAs). Both use `#a6262f`, `border-radius: 25px`.
+- At 768px the cookie banner expands and injects red MENU/OFFERS quick-link
+  buttons into the layout.
+- An "Also of interest" link bar sits above the footer columns.
+
+### Recon Playwright prompt (for re-running or first run)
+If recon has not been run or needs refreshing:
+
+```
+claude "Using the Playwright Chrome MCP:
+1. Navigate to https://pfchangs.com and wait for full JS load — wait until
+   the hero image/video and navigation links are visible before proceeding.
+2. Wait at least 3 seconds after initial load for lazy-loaded content.
+3. Scroll slowly to trigger scroll-activated content.
+4. Save the complete rendered HTML to recon/homepage-full.html.
+5. Extract every image URL and save to recon/image-urls.txt.
+6. Download every image to frontend/static/images/live/ keeping filenames.
+7. Extract computed font-family, font-weight, line-height, and color values
+   from: root, h1, h2, p, nav a, primary button, secondary button.
+8. Save computed styles to recon/computed-styles.css.
+9. Record exact text content (nav links, hero headline, hero subheading,
+   hero CTA button labels, each promo card title/body, footer columns)
+   and save to recon/content.md. Include video URL.
+10. Take full-page screenshots at 1280px, 768px, 375px and save to
+    recon/screenshots/."
+```
+
+---
+
 ## What Agents Should Not Do
 
-- Do not add new npm packages to `/frontend` without checking whether the package
-  is already covered by an existing dependency.
+- Do not add new npm packages to `/frontend` without checking whether the
+  package is already covered by an existing dependency.
 - Do not add new NuGet packages to any backend project without a clear reason.
 - Do not add `console.log` or `Console.WriteLine` debug statements to committed
-  code. Use the structured App Insights logging patterns defined in
-  `/backend/CLAUDE.md`.
-- Do not hardcode any URL, API key, secret, or environment-specific value. All
-  configuration goes through the env/appsettings pattern.
+  code. Use the structured App Insights logging patterns in `/backend/CLAUDE.md`.
+- Do not hardcode any URL, API key, secret, or environment-specific value.
 - Do not create files outside of `/frontend` or `/backend` without a clear reason
   documented in the commit message.
+- **Do not write EF Core migration files by hand.** Always use
+  `dotnet ef migrations add`. See Hard Rule 7 above.
+- Do not invent any content, colors, font values, or layout. Everything must
+  come from `recon/` files or the PRD.
+- Do not use placeholder images when real assets are available in
+  `frontend/static/images/live/` or referenceable from the live site directly.
+- Do not seed fake content (placeholder text, random URLs, invented copy) when
+  real content is available in `recon/content.md`.

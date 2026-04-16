@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+:root {
+	--pfc-red: #c8102e;
+	--pfc-gold: #b8962e;
+	--pfc-dark: #1a1a1a;
+	--pfc-cream: #f5f0e8;
+}
+
+h1, h2 {
+	text-transform: uppercase;
+}
+
+p, body {
+	font-weight: 500;
+}
+
+nav a {
+	font-weight: 700;
+}

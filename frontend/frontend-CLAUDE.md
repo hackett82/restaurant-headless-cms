@@ -45,6 +45,8 @@ src/
 │   └── admin/                  Admin backend (JWT required)
 │       ├── +layout.server.ts   Admin auth guard — redirect to /admin/login if no valid JWT
 │       ├── +error.svelte       Admin error page (retains sidebar chrome)
+│       ├── pages/
+│       │   └── home/           Homepage CMS editor (proves the edit→save→view loop)
 │       └── ...
 ├── lib/
 │   ├── server/
@@ -153,47 +155,84 @@ be shown before every DELETE or deactivate API call in the admin. Never skip it.
 
 ---
 
-## Svelte Stores — Rules
-
-### Cart store (`src/lib/stores/cart.ts`)
-- Persisted to localStorage under key `pfc_cart`
-- Structure: `{ items: CartItem[], count: number, total: number }`
-- Cart items reference Olo `productId` and `optionGroupChoices`, not our DB
-
-### Auth store (`src/lib/stores/auth.ts`)
-- Populated by the root `+layout.server.ts` load function reading `locals.user`
-- Contains: `{ id, email, role, punchhUserId | null }`
-- Client-side components may read this store but must never write to it directly
-
-### Location store (`src/lib/stores/location.ts`)
-- Selected location for reservations and ordering flows
-- Synced with URL search params where appropriate
-
-### What stores must NOT do
-- Stores must never make fetch calls to the .NET API
-- Stores must never hold the JWT token
-- There is no `toast.ts` store — do not create it
-
----
-
 ## Brand Tokens (src/app.css)
+
+These values were confirmed against the live site using computed styles during
+Phase 1 recon. Do not change them without re-running Playwright recon.
 
 ```css
 @import 'tailwindcss';
 
 :root {
-  --pfc-red:          #C8102E;
-  --pfc-gold:         #B8962E;
+  /* Colors — confirmed from live site computed styles */
+  --pfc-red:          #a6262f;   /* button--solid-red and button-red */
+  --pfc-gold:         #a17c32;   /* gold button background (rgb(161,124,50)) */
   --pfc-dark:         #1A1A1A;
   --pfc-cream:        #F5F0E8;
+  --pfc-nav-bg:       #000000;   /* nav child background — NOT the header */
+
+  /* Typography — confirmed from live site computed styles */
   --pfc-font-heading: 'Playfair Display', serif;
   --pfc-font-body:    'Source Sans 3', sans-serif;
 }
+
+/* Typography rules — confirmed from live site, applied globally */
+h1, h2 { text-transform: uppercase; }
+h1     { line-height: 60px; }
+h2     { line-height: 54px; }
+p, body { font-weight: 500; line-height: 27px; }
+nav a  { font-weight: 700; }
 ```
 
 Always reference these custom properties via Tailwind's arbitrary value syntax
 (`text-[var(--pfc-red)]`) or directly in `<style>` blocks. Never hardcode the
-hex values inline — if the brand changes, the token is the single source of truth.
+hex values inline.
+
+---
+
+## Homepage Page Entity — Editable Fields
+
+The homepage CMS proof of concept established the following Page entity fields
+for the homepage (`slug: 'home'`). These are editable via the admin and must
+be loaded server-side in `+page.server.ts`:
+
+```typescript
+// Editable fields on the Page entity for slug='home'
+interface HomePageData {
+  heroHeadline: string;        // e.g. "Flavor in Bloom"
+  heroSubheading: string;      // e.g. "Explore our spring menu"
+  heroCTAPrimaryText: string;  // e.g. "Order Now"
+  heroCTAPrimaryUrl: string;   // e.g. "/order"
+  heroCTASecondaryText: string;
+  heroCTASecondaryUrl: string;
+}
+```
+
+Static content (nav links, promotion cards, footer) is hardcoded from
+`recon/content.md` — it is NOT stored in the database in the PoC phase.
+Only the hero fields are CMS-managed to prove the edit→save→view loop.
+
+---
+
+## Admin Edit Page Pattern (PoC — /admin/pages/home)
+
+The minimal admin editor for the homepage CMS loop follows this pattern:
+
+```
+GET  /admin/pages/home  → loads current heroHeadline, heroSubheading, CTAs
+                          from GET /api/pages/home via +page.server.ts
+POST /admin/pages/home  → SvelteKit form action calls PUT /api/pages/home
+                          with updated field values, redirects on success
+```
+
+The admin editor at `/admin/pages/home` must:
+1. Pre-populate each textarea/input with the current value from the API
+2. Show inline validation errors on submit failure (no toast store)
+3. Show a success message in the same page on save (via form action return value)
+4. Include a "View Homepage" link that opens `localhost:5173` in a new tab
+
+No JWT auth required in the PoC phase for this page — the auth layer is added
+in the full build. The CMS loop proof does not depend on auth.
 
 ---
 
@@ -275,6 +314,9 @@ Role checks for specific admin sections (e.g. `/admin/users` requires
 `SuperAdmin`) are done in the individual `+page.server.ts` load functions for
 those pages, not in the layout guard.
 
+**PoC exception:** `/admin/pages/home` does not require JWT auth in the PoC
+phase. This exception is removed when the full auth layer is added.
+
 ---
 
 ## Image Assets — ARIA Rules
@@ -294,6 +336,18 @@ Images rendered from `ImageAssetDto` must respect the ARIA fields:
 Never hardcode `alt=""` on a decorative image unless `ariaHidden` is `true` in
 the DTO. Never omit `alt` entirely.
 
+### Static images during PoC
+During the PoC phase, when `ImageAssetDto` is not yet available, use images
+from `frontend/static/images/live/` (downloaded by the Playwright recon agent).
+Reference them as `/images/live/{filename}`. SvelteKit serves everything in
+`static/` as static assets with no extra configuration.
+
+For the hero video, reference the live site directly:
+```svelte
+<video src="https://www.pfchangs.com/videos/default-source/pfc-bloom-web.mp4"
+       autoplay muted loop playsinline />
+```
+
 ---
 
 ## Cookie Consent
@@ -309,6 +363,21 @@ without checking consent first.
 
 ---
 
+## Recon-Driven Build Rule
+
+**Before writing any homepage or location page component, read `recon/content.md`
+and `recon/homepage-notes.md` in full.** Every visible string, every color,
+every font property, and every structural decision must trace back to the recon
+output or the PRD. If neither source covers a decision, stop and ask — do not
+guess.
+
+The logo is a static asset placed manually at `frontend/static/images/logo.png`
+(or `.svg`). It is not captured by Playwright and not in the database. Save it
+from the live site manually via right-click → Save image, then reference it as
+`/images/logo.png` in the Nav component.
+
+---
+
 ## Prohibited Patterns
 
 | Pattern | Why it's banned |
@@ -319,7 +388,11 @@ without checking consent first.
 | `import toast from '$lib/stores/toast'` | This store does not exist |
 | `<title>` tag outside `PageMeta.svelte` | Duplicate titles break SEO |
 | `@googlemaps/js-api-loader` outside `/locations` routes | Unnecessary bundle bloat |
-| Hardcoded hex colours in components | Use CSS custom properties |
+| Hardcoded hex colours in components | Use CSS custom properties from app.css |
 | `any` or `@ts-ignore` in TypeScript | Strict mode — fix the type properly |
 | Direct DB queries from SvelteKit | There is no DB connection on the frontend |
 | `adapter-static` in `svelte.config.js` | SSR required for httpOnly cookies |
+| Placeholder images (placehold.co, picsum, etc.) | Use real assets from recon/static |
+| Invented copy, colors, or layout | Everything must come from recon/ or PRD |
+| `--pfc-red: #C8102E` | Wrong value — use confirmed `#a6262f` |
+| `--pfc-gold: #B8962E` | Wrong value — use confirmed `#a17c32` |
