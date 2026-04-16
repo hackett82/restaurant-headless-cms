@@ -8,27 +8,35 @@
 
 ```
 backend/
-├── pfchangs.Core/           Domain entities, interfaces, shared types (no framework deps)
-├── pfchangs.Infrastructure/ EF Core data access, repositories, startup services
+├── pfchangs.Core/           Domain entities, interfaces, shared types, validators
+├── pfchangs.Infrastructure/ EF Core data access, repositories, service implementations
 ├── pfchangs.Api/            ASP.NET Core Web API — controllers, DI wiring, Swagger
+├── PFChangs.Tests/          xUnit unit tests — controllers, services, validators
 └── pfchangs website 4.0.sln Solution file
 ```
 
 ### pfchangs.Core
 
-Pure domain layer. No NuGet dependencies outside the .NET BCL.
+Pure domain layer. References FluentValidation only.
 
 | File | Purpose |
 |---|---|
-| `Entities/Page.cs` | CMS page — slug, title, hero JSON, sections JSON, published flag |
+| `Entities/Page.cs` | CMS page — slug, title, hero JSON, sections JSON, 6 hero text fields, published flag |
 | `Entities/Promotion.cs` | Marketing promotion — title, body, image URL, domain tag, active window |
 | `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(error)` factory methods |
-| `Repositories/IPageRepository` | `GetBySlugAsync(string slug)` |
+| `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `LoginResponse` records |
+| `Repositories/IPageRepository` | `GetBySlugAsync`, `UpdateHeroAsync` |
 | `Repositories/IPromotionRepository` | `GetActiveByDomainAsync(string domain)` |
+| `Services/IEmailService` | `SendAsync(to, subject, htmlBody)` |
+| `Services/IPunchhService` | `GetMemberAsync`, `GetOffersAsync` |
+| `Services/IOloService` | `GetRestaurantsAsync` |
+| `Services/IJwtService` | `GenerateToken(userId, email, role)` |
+| `Validators/UpdatePageRequestValidator` | FluentValidation — URL format, headline max-length |
+| `Validators/LoginRequestValidator` | FluentValidation — email format, password min-length |
 
 ### pfchangs.Infrastructure
 
-Data access layer. References Core only.
+Data access and service implementation layer. References Core only.
 
 | File | Purpose |
 |---|---|
@@ -37,12 +45,20 @@ Data access layer. References Core only.
 | `Repositories/PageRepository.cs` | Queries published pages by slug |
 | `Repositories/PromotionRepository.cs` | Queries active promotions in date window by domain |
 | `Services/MigrationHostedService.cs` | `IHostedService` that runs `MigrateAsync` + `DataSeeder` on startup |
+| `Services/NullEmailService.cs` | `IEmailService` no-op — registered when `Email:SmtpHost` is absent |
+| `Services/MockPunchhService.cs` | `IPunchhService` stub — registered when `Punchh:BaseUrl` is absent |
+| `Services/OloService.cs` | `IOloService` stub — caches restaurant list, uses `IHttpClientFactory` |
+| `Services/JwtService.cs` | `IJwtService` — signs HS256 tokens from `Jwt:Secret` config |
 | `Migrations/` | EF-generated migration history |
 
 **NuGet packages**
 - `Microsoft.EntityFrameworkCore.SqlServer` 9.0
 - `Microsoft.EntityFrameworkCore.Design` 9.0 (design-time only, `PrivateAssets=all`)
 - `Microsoft.Extensions.Hosting.Abstractions` 9.0
+- `Microsoft.Extensions.Caching.Memory` 9.0
+- `Microsoft.Extensions.Http` 9.0
+- `System.IdentityModel.Tokens.Jwt` 8.9
+- `Microsoft.IdentityModel.Tokens` 8.9
 
 ### pfchangs.Api
 
@@ -51,8 +67,9 @@ ASP.NET Core Web API. References Core and Infrastructure.
 | File | Purpose |
 |---|---|
 | `Program.cs` | DI registration, CORS, Swagger, `MigrationHostedService` |
-| `Controllers/PagesController.cs` | `GET /api/pages/{slug}` |
+| `Controllers/PagesController.cs` | `GET /api/pages/{slug}`, `PUT /api/pages/{slug}` |
 | `Controllers/PromotionsController.cs` | `GET /api/promotions?domain=&active=` |
+| `Controllers/AuthController.cs` | `POST /api/auth/login`, `POST /api/auth/forgot-password` |
 
 **NuGet packages**
 - `Swashbuckle.AspNetCore` 7
@@ -184,6 +201,40 @@ dotnet ef migrations add <MigrationName> \
 ```
 
 Migrations are applied automatically on next startup via `MigrationHostedService`.
+
+---
+
+## Running Unit Tests
+
+```bash
+cd backend
+dotnet test PFChangs.Tests/PFChangs.Tests.csproj
+```
+
+Runs all 24 tests across three suites. All must pass. CI runs this on every push.
+
+### Test suites
+
+| File | Tests | What it covers |
+|---|---|---|
+| `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
+| `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
+| `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |
+| `Services/MockPunchhServiceTests.cs` | 4 | Known/unknown member lookup, known/unknown offers |
+| `Services/NullEmailServiceTests.cs` | 2 | `SendAsync` never throws, completes successfully |
+| `Services/OloServiceCacheTests.cs` | 1 | Second call returns cached result, `IHttpClientFactory` not called twice |
+| `Validators/UpdatePageRequestValidatorTests.cs` | 2 | Valid payload passes, headline >200 chars fails |
+| `Validators/LoginRequestValidatorTests.cs` | 3 | Valid credentials pass, bad email fails, short password fails |
+
+### Coverage
+
+```bash
+dotnet test PFChangs.Tests/PFChangs.Tests.csproj \
+  --collect:"XPlat Code Coverage" \
+  --results-directory ./coverage
+```
+
+Coverage report is written to `./coverage/`. CI requires ≥70% line coverage on `pfchangs.Core`.
 
 ---
 

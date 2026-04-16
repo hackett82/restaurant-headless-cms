@@ -10,3 +10,4 @@ C:\Repos\pfchangs-website\backend\PFChangs.Core\obj\Debug\net9.0\pfchangs.Core.d
 C:\Repos\pfchangs-website\backend\PFChangs.Core\obj\Debug\net9.0\refint\pfchangs.Core.dll
 C:\Repos\pfchangs-website\backend\PFChangs.Core\obj\Debug\net9.0\pfchangs.Core.pdb
 C:\Repos\pfchangs-website\backend\PFChangs.Core\obj\Debug\net9.0\ref\pfchangs.Core.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Core\obj\Debug\net9.0\pfchangs.Core.csproj.AssemblyReference.cache

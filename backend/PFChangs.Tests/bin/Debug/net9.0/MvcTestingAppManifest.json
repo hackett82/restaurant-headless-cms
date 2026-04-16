@@ -1,0 +1,5 @@
+{
+  "pfchangs.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api",
+  "pfchangs.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core",
+  "pfchangs.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure"
+}

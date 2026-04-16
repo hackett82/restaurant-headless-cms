@@ -173,3 +173,10 @@ C:\Repos\pfchangs-website\backend\pfchangs.Api\bin\Debug\net9.0\ru\Microsoft.Cod
 C:\Repos\pfchangs-website\backend\pfchangs.Api\bin\Debug\net9.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 C:\Repos\pfchangs-website\backend\pfchangs.Api\bin\Debug\net9.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 C:\Repos\pfchangs-website\backend\pfchangs.Api\bin\Debug\net9.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\FluentValidation.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Configuration.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Configuration.Binder.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Diagnostics.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Http.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\System.Diagnostics.DiagnosticSource.dll
