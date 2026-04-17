@@ -230,6 +230,23 @@ static/
 
 ---
 
+## SEO Configuration
+
+### robots.txt
+
+`frontend/static/robots.txt` is served automatically by SvelteKit at `/robots.txt` with no extra configuration required. It disallows crawling of `/admin`, `/api`, and `/account`, and allows all public content.
+
+To verify it is working locally:
+
+```bash
+npm run dev
+curl http://localhost:5173/robots.txt
+```
+
+The `Sitemap` directive references `https://pfchangs.com/sitemap.xml` which is a post-v1 item. It is safe to have it pointing to a non-existent file — crawlers will simply ignore the 404.
+
+---
+
 ## Key Rules (see also `frontend-CLAUDE.md`)
 
 - **Never call the API from `.svelte` files** — use `+page.server.ts` only
