@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PFChangs.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6d65f6cc89ad1f0c99c869846ea98934e70601ee")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4e598e898b8047f6ff4607b9b6a3df0621108061")]
 [assembly: System.Reflection.AssemblyProductAttribute("PFChangs.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PFChangs.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

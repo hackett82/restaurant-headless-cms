@@ -308,7 +308,7 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 68 tests across three suites. All must pass. CI runs this on every push.
+Runs all 96 tests across three suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
@@ -316,6 +316,7 @@ Runs all 68 tests across three suites. All must pass. CI runs this on every push
 |---|---|---|
 | `Api/ApiResponseEnvelopeTests.cs` | 4 | `ApiResponse<T>` camelCase serialisation, `Ok`/`Fail` shape, errors keyed by field |
 | `Frontend/AppTypesTests.cs` | 18 | `app.d.ts`, `src/lib/types/api.ts`, `src/lib/types/auth.ts`, `src/lib/server/api.ts` — file existence, Locals shape, all four roles, `authProvider`, `ApiResponse` fields, six hero fields, `MicrosoftJwtPayload`, `LocalJwtPayload`, type guards, `AuthConfigDto`, `LocalSessionDto`, `AadSessionDto`, `AuthUser.authProvider`, auth functions |
+| `Frontend/ApiClientTests.cs` | 28 | `src/lib/server/api.ts` — file location, imports, auth/content functions, 204 handling, `ApiError` throwing, Bearer header, safety checks |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
 | `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |

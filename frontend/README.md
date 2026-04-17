@@ -116,23 +116,23 @@ Always reference tokens via CSS custom properties (`var(--pfc-red)`) or Tailwind
 
 ---
 
-## API Client (`src/lib/server/api.ts`)
+## API Client
 
-**Server-only.** Lives in `src/lib/server/` — importing it from a `.svelte` file will cause a build error.
+### src/lib/server/api.ts
 
-All `.NET API` calls go through this module. It:
-- Reads `PUBLIC_API_URL` from the environment
-- Parses the `{ success, data, error }` response envelope
-- Throws typed `ApiError` on non-success responses
+The typed API client is the single file that makes HTTP calls to the .NET API. It is server-only — SvelteKit enforces this because it lives in `src/lib/server/`. Importing it from a `.svelte` file or client-side module causes a build error.
+
+### Usage pattern
+
+Always call from `+page.server.ts` load functions or `+server.ts` endpoints:
 
 ```typescript
-// ✅ Correct — in +page.server.ts
 import { fetchPage, fetchPromotions } from '$lib/server/api';
 
-export const load = async () => {
+export const load = async ({ locals }) => {
   const [page, promotions] = await Promise.all([
-    fetchPage('home'),
-    fetchPromotions({ domain: 'homepage', active: true }),
+    fetchPage('home', locals.token),
+    fetchPromotions({ domain: 'homepage', active: true }, locals.token),
   ]);
   return { page, promotions };
 };
@@ -143,13 +143,49 @@ export const load = async () => {
 const res = await fetch(`${PUBLIC_API_URL}/api/pages/home`);
 ```
 
-### Available functions
+### Auth functions
 
-| Function | Method | Endpoint |
+| Function | Auth path | Notes |
 |---|---|---|
-| `fetchPage(slug)` | GET | `/api/pages/{slug}` |
-| `fetchPromotions({ domain, active? })` | GET | `/api/promotions` |
-| `updatePageHeroFields(slug, fields)` | PUT | `/api/pages/{slug}` |
+| `fetchAuthConfig()` | Both | Reads `Auth:LocalAuthEnabled` from API |
+| `login(email, password)` | Local only | Returns 403 in production |
+| `rotateRefreshToken(token)` | Local only | Entra handles its own refresh |
+| `exchangeAadToken(aadToken)` | Entra only | Called from `/auth/callback` |
+| `forgotPassword(email)` | Local only | Always returns 200 (no enumeration) |
+
+### Content functions
+
+| Function | Endpoint |
+|---|---|
+| `fetchPage(slug, token?, preview?, secret?)` | `GET /api/pages/{slug}` |
+| `updatePage(slug, data, token)` | `PUT /api/pages/{slug}` |
+| `fetchPromotions({ domain?, active? }, token?)` | `GET /api/promotions` |
+| `fetchLocations({ active?, state?, near?, limit? }, token?)` | `GET /api/locations` |
+| `fetchLocation(slug, token?)` | `GET /api/locations/{slug}` |
+| `fetchRewardsTiers(token?)` | `GET /api/rewards/tiers` |
+| `fetchSearch(query, token?)` | `GET /api/search?q=` |
+| `fetchMenu(restaurantId?, token?)` | `GET /api/menu` |
+
+### Error handling
+
+All functions throw `ApiError` (from `src/lib/types/api.ts`) when the .NET API returns `success: false`. In `+page.server.ts` load functions:
+
+```typescript
+import { ApiError } from '$lib/types/api';
+import { fail } from '@sveltejs/kit';
+
+export const load = async ({ locals }) => {
+  try {
+    const page = await fetchPage('home', locals.token);
+    return { page };
+  } catch (e) {
+    if (e instanceof ApiError) {
+      return fail(e.status, { errors: e.errors });
+    }
+    throw e;
+  }
+};
+```
 
 ---
 

@@ -1,5 +1,5 @@
 import { fetchPage, fetchPromotions } from '$lib/server/api';
-import type { PageDto, PromotionDto } from '$lib/server/api';
+import type { PageDto, PromotionDto } from '$lib/types/api';
 
 export interface PageData {
 	page: PageDto;

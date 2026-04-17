@@ -1,19 +1,19 @@
 import { fail } from '@sveltejs/kit';
-import { fetchPage, updatePageHeroFields } from '$lib/server/api';
-import type { PageDto } from '$lib/server/api';
-import type { Actions } from './$types';
+import { fetchPage, updatePage } from '$lib/server/api';
+import type { PageDto } from '$lib/types/api';
+import type { Actions, PageServerLoad } from './$types';
 
 export interface PageData {
 	page: PageDto;
 }
 
-export const load = async (): Promise<PageData> => {
-	const page = await fetchPage('home');
+export const load: PageServerLoad = async ({ locals }) => {
+	const page = await fetchPage('home', locals.token);
 	return { page };
 };
 
 export const actions: Actions = {
-	save: async ({ request }) => {
+	save: async ({ request, locals }) => {
 		const formData = await request.formData();
 
 		const heroHeadline = (formData.get('heroHeadline') as string | null) ?? '';
@@ -24,14 +24,18 @@ export const actions: Actions = {
 		const heroCTASecondaryUrl = (formData.get('heroCTASecondaryUrl') as string | null) ?? '';
 
 		try {
-			await updatePageHeroFields('home', {
-				heroHeadline: heroHeadline || null,
-				heroSubheading: heroSubheading || null,
-				heroCTAPrimaryText: heroCTAPrimaryText || null,
-				heroCTAPrimaryUrl: heroCTAPrimaryUrl || null,
-				heroCTASecondaryText: heroCTASecondaryText || null,
-				heroCTASecondaryUrl: heroCTASecondaryUrl || null
-			});
+			await updatePage(
+				'home',
+				{
+					heroHeadline,
+					heroSubheading,
+					heroCTAPrimaryText,
+					heroCTAPrimaryUrl,
+					heroCTASecondaryText,
+					heroCTASecondaryUrl
+				},
+				locals.token ?? ''
+			);
 			return { success: true };
 		} catch (err) {
 			const message = err instanceof Error ? err.message : 'Unexpected error.';

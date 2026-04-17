@@ -1,105 +1,63 @@
 import { PUBLIC_API_URL } from '$env/static/public';
+import type {
+	ApiResponse,
+	PageDto,
+	PromotionDto,
+	LocationDto,
+	RewardsTierDto,
+	SearchResultsDto
+} from '$lib/types/api';
+import { ApiError } from '$lib/types/api';
 import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
 
-export interface PageDto {
-	id: number;
-	slug: string;
-	title: string;
-	heroJson: string;
-	sectionsJson: string;
-	heroHeadline: string | null;
-	heroSubheading: string | null;
-	heroCTAPrimaryText: string | null;
-	heroCTAPrimaryUrl: string | null;
-	heroCTASecondaryText: string | null;
-	heroCTASecondaryUrl: string | null;
-}
+// ─── Core fetch helper ────────────────────────────────────────────────────────
 
-export interface PromotionDto {
-	id: number;
-	title: string;
-	body: string;
-	imageUrl: string;
-	domain: string;
-	isActive: boolean;
-	startsAt: string | null;
-	endsAt: string | null;
-}
+async function apiFetch<T>(
+	path: string,
+	options: RequestInit = {},
+	token?: string | null
+): Promise<T> {
+	const baseUrl = PUBLIC_API_URL ?? 'http://localhost:5000';
+	const url = `${baseUrl}${path}`;
 
-export interface UpdateHeroFieldsDto {
-	heroHeadline: string | null;
-	heroSubheading: string | null;
-	heroCTAPrimaryText: string | null;
-	heroCTAPrimaryUrl: string | null;
-	heroCTASecondaryText: string | null;
-	heroCTASecondaryUrl: string | null;
-}
+	const headers: Record<string, string> = {
+		'Content-Type': 'application/json',
+		...((options.headers as Record<string, string>) ?? {})
+	};
 
-interface PaginationMeta {
-	page: number;
-	pageSize: number;
-	total: number;
-}
-
-interface ApiEnvelope<T> {
-	success: boolean;
-	data: T;
-	meta: PaginationMeta | null;
-	errors: Record<string, string[]> | null;
-}
-
-class ApiError extends Error {
-	constructor(
-		public readonly status: number,
-		message: string,
-		public readonly errors?: Record<string, string[]>
-	) {
-		super(message);
-		this.name = 'ApiError';
+	if (token) {
+		headers['Authorization'] = `Bearer ${token}`;
 	}
-}
 
-async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-	const url = `${PUBLIC_API_URL}${path}`;
-	const res = await fetch(url, init);
+	const response = await fetch(url, { ...options, headers });
 
-	const envelope: ApiEnvelope<T> = await res.json();
+	// Handle 204 No Content — no body to parse
+	if (response.status === 204) {
+		return undefined as unknown as T;
+	}
+
+	const envelope: ApiResponse<T> = await response.json();
 
 	if (!envelope.success) {
-		const firstMessage = envelope.errors
-			? Object.values(envelope.errors).flat()[0]
-			: undefined;
-		throw new ApiError(res.status, firstMessage ?? `HTTP ${res.status}`, envelope.errors ?? undefined);
+		throw new ApiError(
+			response.status,
+			envelope.errors,
+			envelope.errors
+				? Object.values(envelope.errors).flat().join(', ')
+				: `API error ${response.status}`
+		);
 	}
 
-	return envelope.data;
-}
-
-export function fetchPage(slug: string): Promise<PageDto> {
-	return apiFetch<PageDto>(`/api/pages/${encodeURIComponent(slug)}`);
-}
-
-export function fetchPromotions(params: { domain: string; active?: boolean }): Promise<PromotionDto[]> {
-	const qs = new URLSearchParams({ domain: params.domain });
-	if (params.active !== undefined) {
-		qs.set('active', String(params.active));
-	}
-	return apiFetch<PromotionDto[]>(`/api/promotions?${qs}`);
-}
-
-export function updatePageHeroFields(slug: string, fields: UpdateHeroFieldsDto): Promise<PageDto> {
-	return apiFetch<PageDto>(`/api/pages/${encodeURIComponent(slug)}`, {
-		method: 'PUT',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(fields)
-	});
+	return envelope.data as T;
 }
 
 // ─── Auth configuration ───────────────────────────────────────────────────────
 
 // Fetch auth config so the login page knows which UI to show.
-// In development: { localAuthEnabled: true, provider: 'Both', entra: {...} }
-// In production:  { localAuthEnabled: false, provider: 'Entra', entra: {...} }
+// Development:  { localAuthEnabled: true, provider: 'Both', entra: {...} }
+// Production:   { localAuthEnabled: false, provider: 'Entra', entra: {...} }
+// The login page reads this and hides the email/password form when
+// localAuthEnabled is false — no code change needed to flip auth modes.
 export async function fetchAuthConfig(): Promise<AuthConfigDto> {
 	return apiFetch<AuthConfigDto>('/api/auth/config');
 }
@@ -107,8 +65,9 @@ export async function fetchAuthConfig(): Promise<AuthConfigDto> {
 // ─── Local auth (dev/test only) ───────────────────────────────────────────────
 
 // Only works when Auth:LocalAuthEnabled = true in appsettings.
-// Returns HTTP 403 in production — the login page hides this form when
-// localAuthEnabled is false so users never see an unusable form.
+// Returns HTTP 403 in production when local auth is disabled.
+// The login page hides this form when localAuthEnabled is false so
+// users never see a form that does not work.
 export async function login(
 	email: string,
 	password: string
@@ -120,8 +79,8 @@ export async function login(
 }
 
 // Rotate the local refresh token.
-// Only used when auth provider is Local.
-// AAD handles token refresh transparently — no manual refresh needed.
+// Only called by hooks.server.ts when the auth provider is Local.
+// Entra ID handles token refresh transparently — no manual rotation needed.
 export async function rotateRefreshToken(
 	currentRefreshToken: string
 ): Promise<LocalSessionDto> {
@@ -133,12 +92,11 @@ export async function rotateRefreshToken(
 
 // ─── Entra ID auth ────────────────────────────────────────────────────────────
 
-// After Microsoft redirects back to /auth/callback with an AAD token,
-// exchange it for our own session by calling this endpoint.
-// The .NET API validates the AAD token and returns an AuthUser + sessionToken.
-export async function exchangeAadToken(
-	aadToken: string
-): Promise<AadSessionDto> {
+// After Microsoft redirects to /auth/callback with an AAD token,
+// exchange it for a session by posting to this endpoint.
+// The .NET API validates the token, looks up or creates the user in our DB,
+// maps AAD roles[] to our UserRole enum, and returns AuthUser + sessionToken.
+export async function exchangeAadToken(aadToken: string): Promise<AadSessionDto> {
 	return apiFetch<AadSessionDto>('/api/auth/aad-callback', {
 		method: 'POST',
 		body: JSON.stringify({ token: aadToken })
@@ -148,11 +106,120 @@ export async function exchangeAadToken(
 // ─── Shared auth ──────────────────────────────────────────────────────────────
 
 // Password reset is only available for local auth accounts.
-// In production (Entra only) this endpoint returns 403.
+// Returns HTTP 403 when Auth:LocalAuthEnabled = false (production).
 // Microsoft self-service password reset handles Entra accounts.
+// Always returns HTTP 200 regardless of whether the email exists
+// to prevent user enumeration — PRD Section 16.3.
 export async function forgotPassword(email: string): Promise<void> {
 	await apiFetch<void>('/api/auth/forgot-password', {
 		method: 'POST',
 		body: JSON.stringify({ email })
 	});
+}
+
+// ─── Pages ────────────────────────────────────────────────────────────────────
+
+export async function fetchPage(
+	slug: string,
+	token?: string | null,
+	preview?: boolean,
+	previewSecret?: string
+): Promise<PageDto> {
+	let path = `/api/pages/${encodeURIComponent(slug)}`;
+	if (preview && previewSecret) {
+		path += `?preview=true&secret=${encodeURIComponent(previewSecret)}`;
+	}
+	return apiFetch<PageDto>(path, {}, token);
+}
+
+export async function updatePage(
+	slug: string,
+	data: Partial<PageDto>,
+	token: string
+): Promise<PageDto> {
+	return apiFetch<PageDto>(
+		`/api/pages/${encodeURIComponent(slug)}`,
+		{ method: 'PUT', body: JSON.stringify(data) },
+		token
+	);
+}
+
+// ─── Promotions ───────────────────────────────────────────────────────────────
+
+export async function fetchPromotions(
+	params: { domain?: string; active?: boolean },
+	token?: string | null
+): Promise<PromotionDto[]> {
+	const query = new URLSearchParams();
+	if (params.domain) query.set('domain', params.domain);
+	if (params.active !== undefined) query.set('active', String(params.active));
+	return apiFetch<PromotionDto[]>(`/api/promotions?${query}`, {}, token);
+}
+
+// ─── Locations ────────────────────────────────────────────────────────────────
+
+export async function fetchLocations(
+	params?: {
+		active?: boolean;
+		state?: string;
+		near?: string;
+		limit?: number;
+	},
+	token?: string | null
+): Promise<LocationDto[]> {
+	const query = new URLSearchParams();
+	if (params?.active !== undefined) query.set('active', String(params.active));
+	if (params?.state) query.set('state', params.state);
+	if (params?.near) query.set('near', params.near);
+	if (params?.limit) query.set('limit', String(params.limit));
+	const qs = query.toString();
+	return apiFetch<LocationDto[]>(`/api/locations${qs ? '?' + qs : ''}`, {}, token);
+}
+
+export async function fetchLocation(
+	slug: string,
+	token?: string | null
+): Promise<LocationDto> {
+	return apiFetch<LocationDto>(`/api/locations/${encodeURIComponent(slug)}`, {}, token);
+}
+
+// ─── Rewards ──────────────────────────────────────────────────────────────────
+
+export async function fetchRewardsTiers(token?: string | null): Promise<RewardsTierDto[]> {
+	return apiFetch<RewardsTierDto[]>('/api/rewards/tiers', {}, token);
+}
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+
+export async function fetchSearch(
+	query: string,
+	token?: string | null
+): Promise<SearchResultsDto> {
+	if (!query || query.trim().length < 2) {
+		throw new ApiError(
+			400,
+			{ q: ['Search query must be at least 2 characters.'] },
+			'Query too short'
+		);
+	}
+	return apiFetch<SearchResultsDto>(
+		`/api/search?q=${encodeURIComponent(query.trim())}`,
+		{},
+		token
+	);
+}
+
+// ─── Menu (Olo proxy) ─────────────────────────────────────────────────────────
+
+// Menu data comes from Olo via the .NET API proxy.
+// The .NET API caches Olo menu responses for 5 minutes.
+// There is no MenuItem entity in our database — Olo is the sole source of truth.
+export async function fetchMenu(
+	restaurantId?: string,
+	token?: string | null
+): Promise<unknown> {
+	const path = restaurantId
+		? `/api/menu?restaurantId=${encodeURIComponent(restaurantId)}`
+		: '/api/menu';
+	return apiFetch<unknown>(path, {}, token);
 }
