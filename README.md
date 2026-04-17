@@ -13,6 +13,8 @@ Full-stack website clone. SvelteKit frontend + .NET 9 Web API backend.
 ├── recon/             Phase 1 reconnaissance output (screenshots, design tokens, notes)
 ├── specs/             Component specifications per domain
 ├── docker-compose.yml SQL Server container for local development
+├── azure-pipelines.yml Azure DevOps CI/CD pipeline definition
+├── .azure/            Pipeline setup notes and one-time configuration guide
 └── CLAUDE.md          Mono-repo rules for Claude Code agents
 ```
 
@@ -93,6 +95,42 @@ cd frontend && npm install && npm run dev
 - Swagger → http://localhost:5000/swagger
 - Frontend → http://localhost:5173
 - Admin CMS → http://localhost:5173/admin
+
+---
+
+## CI/CD Pipeline
+
+### Azure DevOps Pipeline
+
+The pipeline is defined in `azure-pipelines.yml` at the repo root.
+
+#### What triggers the pipeline
+
+| Event | Behaviour |
+|---|---|
+| Push to `main` | Full build, test, and deploy |
+| Pull request targeting `main` | Build and test only — no deploy |
+| Changes to `*.md`, `recon/`, or `specs/` | Pipeline does not trigger |
+
+#### Pipeline stages
+
+1. **Build and Test**
+   - .NET API: restore → build (zero warnings enforced via `TreatWarningsAsErrors=true`) → test (≥70% line coverage)
+   - SvelteKit: `npm ci` → type check → production build
+2. **Deploy** (main branch only, after Build and Test passes)
+   - Deploy .NET API to Azure App Service
+   - Deploy SvelteKit frontend to Azure App Service (after API deploy succeeds)
+
+#### First-time setup
+
+See [`.azure/PIPELINE_SETUP.md`](.azure/PIPELINE_SETUP.md) for the complete one-time setup instructions including service connection creation and required Marketplace extensions.
+
+#### Reading the pipeline results
+
+In Azure DevOps → Pipelines → select the run:
+- **Green** — all stages passed, deployment completed
+- **Red on BuildAndTest** — compilation error, test failure, or coverage dropped below 70%
+- **Red on Deploy** — deployment to Azure failed; check App Service logs
 
 ---
 
