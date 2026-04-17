@@ -351,6 +351,67 @@ Set `Auth:LocalAuthEnabled=false` in Azure App Service configuration. The fronte
 
 ---
 
+## Authentication Flow (`src/hooks.server.ts`)
+
+`hooks.server.ts` runs on every server request before any `+page.server.ts` load function. It is the only place that reads auth cookies and populates `locals`.
+
+### What hooks does on every request
+
+1. Initialises `locals.user`, `locals.token`, `locals.previewMode`, `locals.authProvider` to safe defaults
+2. Reads the `access_token` cookie and base64url-decodes the JWT payload
+3. Discriminates the token provider using the `iss` claim
+4. Normalises the raw JWT claims into a unified `AuthUser` shape and writes it to `locals`
+5. For local auth tokens expiring within 5 minutes, silently calls `rotateRefreshToken()` and writes fresh cookies
+6. For expired local tokens with a valid `refresh_token` cookie, attempts a full refresh before giving up
+7. Detects `?preview=true` in the URL and sets `locals.previewMode = true`
+8. Enforces the admin route guard (see below)
+
+### Token normalisation
+
+| JWT claim | Local (`iss='pfchangs-local'`) | Entra (`iss='https://login.microsoftonline.com/...'`) |
+|---|---|---|
+| `locals.user.id` | `sub` (database user ID) | `oid` (stable AAD object ID) |
+| `locals.user.email` | `email` claim | `preferred_username` (UPN) |
+| `locals.user.name` | `name` claim | `name` claim |
+| `locals.user.role` | `role` (direct `UserRole` value) | `roles[0]` mapped to `UserRole`; defaults to `Viewer` |
+| `locals.user.punchhUserId` | `punchhUserId` claim | `null` (not in AAD token) |
+| `locals.authProvider` | `'Local'` | `'Entra'` |
+
+### Cookie spec
+
+| Cookie | `httpOnly` | `secure` | `sameSite` | `maxAge` |
+|---|---|---|---|---|
+| `access_token` | ✅ | ✅ | `lax` | 1 hour |
+| `refresh_token` | ✅ | ✅ | `lax` | 30 days |
+
+Both cookies are inaccessible to client-side JavaScript. The JWT is never exposed to the browser.
+
+### Admin route protection
+
+All routes under `/admin/*` require an authenticated user. Unauthenticated requests are 302-redirected to `/admin/login?redirectTo={path}`.
+
+Exceptions (no auth required):
+
+```
+/admin/login
+/admin/login/2fa
+/auth/callback      ← Entra redirect target — must be reachable without a session
+```
+
+### Token refresh (local auth only)
+
+Entra ID tokens are issued and refreshed entirely by Microsoft — hooks does not rotate them.
+
+For **local auth** tokens:
+- If the token expires within **5 minutes**, hooks silently calls `rotateRefreshToken()` and overwrites both cookies in the same response. The user never sees a session interruption.
+- If the token has already expired and a `refresh_token` cookie is present, hooks attempts a full refresh before proceeding. On failure, both cookies are cleared and the user is treated as unauthenticated.
+
+### Session expiry warning
+
+`SESSION_WARN_MS = 5 * 60 * 1000` (5 minutes). When a local access token has less than this time remaining, the silent refresh fires. Adjust the constant in `hooks.server.ts` to change the window.
+
+---
+
 ## Key Rules (see also `frontend-CLAUDE.md`)
 
 - **Never call the API from `.svelte` files** — use `+page.server.ts` only
