@@ -308,7 +308,7 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 124 tests across three suites. All must pass. CI runs this on every push.
+Runs all 150 tests across three suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
@@ -318,6 +318,7 @@ Runs all 124 tests across three suites. All must pass. CI runs this on every pus
 | `Frontend/AppTypesTests.cs` | 18 | `app.d.ts`, `src/lib/types/api.ts`, `src/lib/types/auth.ts`, `src/lib/server/api.ts` — file existence, Locals shape, all four roles, `authProvider`, `ApiResponse` fields, six hero fields, `MicrosoftJwtPayload`, `LocalJwtPayload`, type guards, `AuthConfigDto`, `LocalSessionDto`, `AadSessionDto`, `AuthUser.authProvider`, auth functions |
 | `Frontend/ApiClientTests.cs` | 28 | `src/lib/server/api.ts` — file location, imports, auth/content functions, 204 handling, `ApiError` throwing, Bearer header, safety checks |
 | `Frontend/HooksTests.cs` | 28 | `src/hooks.server.ts` — file existence, type guard imports, cookie constants, httpOnly/secure/sameSite, cookie helpers, locals initialisation, locals population, `normalisedUser` (oid, preferred_username, Viewer default), local-only refresh rotation, new cookies on refresh, 302 admin redirect, `ADMIN_PUBLIC_ROUTES`, `/auth/callback`, preview mode from search param, no `Preview:Secret` in hooks |
+| `Frontend/LayoutTests.cs` | 26 | `+layout.server.ts` (user/previewMode/authProvider), `+layout.svelte` (app.css, Nav, Footer, CookieConsentBanner, preview banner, main landmark, aria-label), `Nav.svelte` (user prop, no offers/beverages, transparent header, #000000 nav, admin link), `Footer.svelte` (privacy-policy, cookie-policy, terms-of-use, also-of-interest bar), `CookieConsentBanner.svelte` (file exists) |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
 | `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |

@@ -76,16 +76,24 @@ CI runs `npm run check` and `npm run build` on every push. Both must pass cleanl
 src/
 ├── app.css                         Tailwind entry + PF Chang's brand tokens
 ├── app.d.ts                        SvelteKit ambient types
+├── hooks.server.ts                 ★ JWT decode, dual-auth normalisation, admin guard
 ├── lib/
 │   ├── server/
 │   │   └── api.ts                  ★ Typed API client — all .NET API calls go here
+│   ├── types/
+│   │   ├── api.ts                  ApiResponse<T>, DTO interfaces, ApiError
+│   │   └── auth.ts                 AuthUser, JwtPayload, type guards, session DTOs
 │   ├── components/
 │   │   └── ui/
+│   │       ├── Nav.svelte          Fixed black nav bar — auth-aware, admin link
+│   │       ├── Footer.svelte       Footer columns + also-of-interest bar
+│   │       ├── CookieConsentBanner.svelte  Placeholder (Script 6 replaces)
 │   │       └── PageMeta.svelte     <svelte:head> wrapper (title, description, noindex)
 │   └── vitest-examples/            Scaffold examples (can be deleted)
 └── routes/
-    ├── +layout.svelte              Root layout — imports app.css, sets favicon
-    ├── +page.svelte                Homepage (hero carousel, LTO cards, footer)
+    ├── +layout.server.ts           Exposes user, previewMode, authProvider to all pages
+    ├── +layout.svelte              Root layout — Nav, Footer, CookieConsentBanner, preview banner
+    ├── +page.svelte                Homepage (hero carousel, LTO cards, rewards)
     ├── +page.server.ts             Homepage load — fetches page + promotions from API
     ├── +error.svelte               Branded error page (404 / 5xx variants)
     ├── admin/
@@ -205,6 +213,45 @@ Rebuilt from live-site recon (`recon/content.md`, `recon/computed-styles.css`). 
 **Hero video slide text** (headline, subheading, CTA labels and URLs) is loaded from the API (`GET /api/pages/home`) so it is editable via the CMS admin. All other content is hardcoded from recon.
 
 Downloaded live-site assets are in `static/images/live/`. Recon screenshots are in `static/images/recon/`.
+
+---
+
+## Layout and Navigation
+
+### Root layout (`+layout.svelte`)
+
+Every page in the app renders inside the root layout which provides:
+
+- **Nav** component with auth-aware links
+- **Footer** component with legal page links
+- **CookieConsentBanner** on every public page
+- **PreviewBanner** when `?preview=true` is active (amber sticky bar)
+- `app.css` brand tokens available globally
+
+### Preview banner
+
+Shown as a sticky amber bar at the top of the page when `locals.previewMode` is true. Includes a "Close preview" link that reloads the page without the preview params.
+
+### Nav component (`src/lib/components/ui/Nav.svelte`)
+
+Built from `recon/homepage-notes.md` confirmed link list. Key properties:
+
+- Accepts a `user` prop (`AuthUser | null`) — `null` when logged out
+- Shows an **Admin** link (desktop CTA + mobile menu) for `SuperAdmin` and `ContentEditor` roles only
+- The `<header>` element is **transparent** (`rgba(0,0,0,0)`) — per recon
+- The `<nav>` child has `background-color: #000000` — two separate elements per recon
+- `/offers` and `/beverages` are **absent** — not in the live DOM per confirmed recon
+- All nav links are `font-weight: 700` per computed styles
+
+### Footer component (`src/lib/components/ui/Footer.svelte`)
+
+Built from `recon/content.md` footer column structure. Contains:
+
+- **"Also of interest" link bar** above the footer columns (confirmed in `recon/homepage-notes.md`)
+- Restaurant, Company, Useful Links columns
+- Social icons (Facebook, X, Instagram, TikTok)
+- App store badges (App Store, Google Play)
+- Legal row including seeded static pages: `/privacy-policy`, `/cookie-policy`, `/terms-of-use`
 
 ---
 
