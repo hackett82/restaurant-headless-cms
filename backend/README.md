@@ -204,6 +204,49 @@ Migrations are applied automatically on next startup via `MigrationHostedService
 
 ---
 
+## Environment Configuration
+
+### Required files
+
+| File | Committed? | Purpose |
+|---|---|---|
+| `pfchangs.Api/appsettings.Example.json` | Yes | Template — copy to `appsettings.Development.json` |
+| `pfchangs.Api/appsettings.Development.json` | No (gitignored) | Real local dev values |
+| `frontend/.env.example` | Yes | Template — copy to `frontend/.env` |
+| `frontend/.env` | No (gitignored) | Real local dev values |
+
+### First-time setup
+
+```bash
+# Backend
+cp backend/pfchangs.Api/appsettings.Example.json backend/pfchangs.Api/appsettings.Development.json
+# Fill in the values marked REPLACE_WITH_... before running the API
+
+# Frontend
+cp frontend/.env.example frontend/.env
+# Only PUBLIC_API_URL=http://localhost:5000 is required to start
+```
+
+### Key behaviours controlled by configuration
+
+| Setting | Empty / false | Non-empty / true |
+|---|---|---|
+| `Punchh:BaseUrl` | `MockPunchhService` active — fixture data, no certification needed | `PunchhService` active — real loyalty API |
+| `Email:SmtpHost` | `NullEmailService` active — emails silently dropped | `SmtpEmailService` active — real SMTP delivery |
+| `RateLimiting:Disabled` | Rate limits enforced (production default) | All rate limit policies skipped (dev only) |
+| `Preview:Secret` | Preview bypass disabled | Correct secret in query string unlocks unpublished pages |
+
+### What never goes in source control
+
+- Real JWT secrets
+- Real Olo API keys
+- Real Punchh credentials
+- Real SMTP passwords
+- Real Google Maps server API key
+- Any value from Azure Key Vault
+
+---
+
 ## Running Unit Tests
 
 ```bash

@@ -1,0 +1,7 @@
+appsettings.Development.json
+appsettings.*.Local.json
+*.user
+bin/
+obj/
+coverage/
+TestResults/
