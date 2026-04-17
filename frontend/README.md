@@ -268,6 +268,53 @@ When a new .NET API endpoint is added, add the corresponding response DTO interf
 
 ---
 
+## Authentication
+
+The project uses a dual-auth pattern controlled by appsettings configuration.
+
+### Auth providers
+
+| Environment | Provider | Local login | Entra login |
+|---|---|---|---|
+| Development | Both | ✅ enabled | ✅ if TenantId set |
+| Testing/CI | Local | ✅ enabled | ❌ skipped |
+| Production | Entra | ❌ disabled | ✅ required |
+
+### Turning local auth on and off
+
+Controlled by `Auth:LocalAuthEnabled` in appsettings:
+- `true` in `appsettings.Development.json` (dev and test)
+- `false` in `appsettings.json` (committed production default)
+- Never needs a code deployment to change — only a config change
+
+### Local auth flow (development/testing)
+
+1. `POST /api/auth/login` with email and password
+2. .NET API validates against ASP.NET Core Identity
+3. Issues JWT with `iss='pfchangs-local'`
+4. Stored in `access_token` httpOnly cookie
+
+### Entra ID flow (production)
+
+1. Frontend fetches `GET /api/auth/config`
+2. User is redirected to Microsoft login
+3. Microsoft redirects back to `/auth/callback` with AAD token
+4. Frontend POSTs token to `POST /api/auth/aad-callback`
+5. .NET API validates AAD token, looks up user, returns session
+6. Session stored in `access_token` httpOnly cookie
+
+### Role assignment
+
+- **Local:** roles stored in ASP.NET Core Identity, seeded by `DataSeeder.cs`
+- **Entra:** roles assigned in AAD app registration under App roles
+- Both paths produce the same `UserRole` values in the JWT
+
+### Disabling local auth for production
+
+Set `Auth:LocalAuthEnabled=false` in Azure App Service configuration. The frontend reads `GET /api/auth/config` and hides the email/password form automatically — no code change or deployment needed.
+
+---
+
 ## Key Rules (see also `frontend-CLAUDE.md`)
 
 - **Never call the API from `.svelte` files** — use `+page.server.ts` only

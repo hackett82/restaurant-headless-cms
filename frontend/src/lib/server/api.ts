@@ -1,4 +1,5 @@
 import { PUBLIC_API_URL } from '$env/static/public';
+import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
 
 export interface PageDto {
 	id: number;
@@ -91,5 +92,67 @@ export function updatePageHeroFields(slug: string, fields: UpdateHeroFieldsDto):
 		method: 'PUT',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(fields)
+	});
+}
+
+// ─── Auth configuration ───────────────────────────────────────────────────────
+
+// Fetch auth config so the login page knows which UI to show.
+// In development: { localAuthEnabled: true, provider: 'Both', entra: {...} }
+// In production:  { localAuthEnabled: false, provider: 'Entra', entra: {...} }
+export async function fetchAuthConfig(): Promise<AuthConfigDto> {
+	return apiFetch<AuthConfigDto>('/api/auth/config');
+}
+
+// ─── Local auth (dev/test only) ───────────────────────────────────────────────
+
+// Only works when Auth:LocalAuthEnabled = true in appsettings.
+// Returns HTTP 403 in production — the login page hides this form when
+// localAuthEnabled is false so users never see an unusable form.
+export async function login(
+	email: string,
+	password: string
+): Promise<LocalSessionDto> {
+	return apiFetch<LocalSessionDto>('/api/auth/login', {
+		method: 'POST',
+		body: JSON.stringify({ email, password })
+	});
+}
+
+// Rotate the local refresh token.
+// Only used when auth provider is Local.
+// AAD handles token refresh transparently — no manual refresh needed.
+export async function rotateRefreshToken(
+	currentRefreshToken: string
+): Promise<LocalSessionDto> {
+	return apiFetch<LocalSessionDto>('/api/auth/refresh', {
+		method: 'POST',
+		body: JSON.stringify({ refreshToken: currentRefreshToken })
+	});
+}
+
+// ─── Entra ID auth ────────────────────────────────────────────────────────────
+
+// After Microsoft redirects back to /auth/callback with an AAD token,
+// exchange it for our own session by calling this endpoint.
+// The .NET API validates the AAD token and returns an AuthUser + sessionToken.
+export async function exchangeAadToken(
+	aadToken: string
+): Promise<AadSessionDto> {
+	return apiFetch<AadSessionDto>('/api/auth/aad-callback', {
+		method: 'POST',
+		body: JSON.stringify({ token: aadToken })
+	});
+}
+
+// ─── Shared auth ──────────────────────────────────────────────────────────────
+
+// Password reset is only available for local auth accounts.
+// In production (Entra only) this endpoint returns 403.
+// Microsoft self-service password reset handles Entra accounts.
+export async function forgotPassword(email: string): Promise<void> {
+	await apiFetch<void>('/api/auth/forgot-password', {
+		method: 'POST',
+		body: JSON.stringify({ email })
 	});
 }

@@ -8,6 +8,7 @@ public class AppTypesTests
     private readonly string _appDtsPath;
     private readonly string _apiTypesPath;
     private readonly string _authTypesPath;
+    private readonly string _apiTsPath;
 
     public AppTypesTests()
     {
@@ -18,7 +19,10 @@ public class AppTypesTests
         _appDtsPath    = Path.Combine(root, "frontend", "src", "app.d.ts");
         _apiTypesPath  = Path.Combine(root, "frontend", "src", "lib", "types", "api.ts");
         _authTypesPath = Path.Combine(root, "frontend", "src", "lib", "types", "auth.ts");
+        _apiTsPath     = Path.Combine(root, "frontend", "src", "lib", "server", "api.ts");
     }
+
+    // ─── app.d.ts ─────────────────────────────────────────────────────────────
 
     [Fact]
     public void AppDts_FileExists()
@@ -53,6 +57,17 @@ public class AppTypesTests
     }
 
     [Fact]
+    public void AppDts_HasAuthProvider_InLocals()
+    {
+        var content = File.ReadAllText(_appDtsPath);
+        content.Should().Contain("authProvider:",
+            because: "locals.authProvider lets downstream code know which auth " +
+                     "path was used without re-decoding the token");
+    }
+
+    // ─── src/lib/types/api.ts ─────────────────────────────────────────────────
+
+    [Fact]
     public void ApiTypes_DefinesApiResponse()
     {
         var content = File.ReadAllText(_apiTypesPath);
@@ -85,11 +100,110 @@ public class AppTypesTests
                 because: "PageDto must include all six hero fields added to the Page entity");
     }
 
+    // ─── src/lib/types/auth.ts ────────────────────────────────────────────────
+
     [Fact]
-    public void AuthTypes_DefinesJwtPayload()
+    public void AuthTypes_DefinesMicrosoftJwtPayload()
     {
         var content = File.ReadAllText(_authTypesPath);
-        content.Should().Contain("interface JwtPayload",
-            because: "JwtPayload must be typed for hooks.server.ts to decode the JWT safely");
+        content.Should().Contain("interface MicrosoftJwtPayload",
+            because: "Entra ID tokens use Microsoft claim names");
+        content.Should().Contain("oid:",
+            because: "oid is the stable AAD Object ID");
+        content.Should().Contain("preferred_username:",
+            because: "Microsoft uses preferred_username for the email claim");
+        content.Should().Contain("roles?:",
+            because: "App role assignments from AAD map to UserRole");
+    }
+
+    [Fact]
+    public void AuthTypes_DefinesLocalJwtPayload()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("interface LocalJwtPayload",
+            because: "Local dev/test auth uses our own JWT with different claims");
+        content.Should().Contain("pfchangs-local",
+            because: "iss='pfchangs-local' identifies local tokens in hooks.server.ts");
+    }
+
+    [Fact]
+    public void AuthTypes_DefinesTypeGuards()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("isLocalJwt",
+            because: "Type guard needed to discriminate token type at runtime");
+        content.Should().Contain("isMicrosoftJwt",
+            because: "Type guard needed to discriminate token type at runtime");
+    }
+
+    [Fact]
+    public void AuthTypes_DefinesAuthConfigDto()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("interface AuthConfigDto",
+            because: "Frontend reads this to decide which login UI to show");
+        content.Should().Contain("localAuthEnabled:",
+            because: "Flag controls whether email/password form is shown");
+        content.Should().Contain("provider:",
+            because: "Provider field tells the frontend which auth paths are active");
+    }
+
+    [Fact]
+    public void AuthTypes_DefinesLocalSessionDto()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("interface LocalSessionDto",
+            because: "POST /api/auth/login returns this when local auth is enabled");
+    }
+
+    [Fact]
+    public void AuthTypes_DefinesAadSessionDto()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("interface AadSessionDto",
+            because: "POST /api/auth/aad-callback returns this after Entra validation");
+    }
+
+    [Fact]
+    public void AuthUser_HasAuthProviderField()
+    {
+        var content = File.ReadAllText(_authTypesPath);
+        content.Should().Contain("authProvider:",
+            because: "AuthUser must record which provider authenticated the user");
+    }
+
+    // ─── src/lib/server/api.ts ────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiClient_HasLoginFunction_ForLocalAuth()
+    {
+        var content = File.ReadAllText(_apiTsPath);
+        content.Should().Contain("export async function login(",
+            because: "login() is needed for local dev/test auth");
+    }
+
+    [Fact]
+    public void ApiClient_HasExchangeAadToken_ForEntraAuth()
+    {
+        var content = File.ReadAllText(_apiTsPath);
+        content.Should().Contain("exchangeAadToken",
+            because: "AAD callback exchange needed for Entra auth path");
+    }
+
+    [Fact]
+    public void ApiClient_HasFetchAuthConfig()
+    {
+        var content = File.ReadAllText(_apiTsPath);
+        content.Should().Contain("fetchAuthConfig",
+            because: "Login page reads auth config to decide which UI to show");
+    }
+
+    [Fact]
+    public void ApiClient_HasRotateRefreshToken()
+    {
+        var content = File.ReadAllText(_apiTsPath);
+        content.Should().Contain("rotateRefreshToken",
+            because: "Local auth uses refresh token rotation — renamed from refreshToken " +
+                     "to make clear it only applies to local auth path");
     }
 }

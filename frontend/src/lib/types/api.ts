@@ -1,4 +1,5 @@
-import type { AuthUser } from './auth';
+// Auth-related DTOs (AuthConfigDto, LocalSessionDto, AadSessionDto) live in
+// auth.ts, not here. This file contains only data/content DTOs.
 
 export interface ApiResponse<T> {
 	success: boolean;
@@ -115,8 +116,3 @@ export interface PromotionSearchResultDto {
 	domain: string;
 }
 
-export interface LoginResponseDto {
-	token: string;
-	refreshToken: string;
-	user: AuthUser;
-}
