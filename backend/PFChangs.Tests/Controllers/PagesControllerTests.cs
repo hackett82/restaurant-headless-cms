@@ -48,7 +48,8 @@ public class PagesControllerTests
         var notFound = result.Should().BeOfType<NotFoundObjectResult>().Subject;
         var body = notFound.Value.Should().BeOfType<ApiResponse<object>>().Subject;
         body.Success.Should().BeFalse();
-        body.Error.Should().Contain("missing");
+        body.Errors.Should().NotBeNull();
+        body.Errors!["general"][0].Should().Contain("missing");
     }
 
     // --- UpdateHero ---

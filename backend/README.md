@@ -23,7 +23,7 @@ Pure domain layer. References FluentValidation only.
 |---|---|
 | `Entities/Page.cs` | CMS page — slug, title, hero JSON, sections JSON, 6 hero text fields, published flag |
 | `Entities/Promotion.cs` | Marketing promotion — title, body, image URL, domain tag, active window |
-| `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(error)` factory methods |
+| `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(errors)` factory methods |
 | `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `LoginResponse` records |
 | `Repositories/IPageRepository` | `GetBySlugAsync`, `UpdateHeroAsync` |
 | `Repositories/IPromotionRepository` | `GetActiveByDomainAsync(string domain)` |
@@ -130,7 +130,12 @@ Returns the published page matching `slug`.
 
 **404 Not Found**
 ```json
-{ "success": false, "error": "Page 'home' not found." }
+{
+  "success": false,
+  "data": null,
+  "meta": null,
+  "errors": { "general": ["Page 'home' not found."] }
+}
 ```
 
 ---
@@ -167,7 +172,12 @@ GET /api/promotions?domain={domain}&active={true|false}
 
 **400 Bad Request** — when `domain` is missing
 ```json
-{ "success": false, "error": "domain query parameter is required." }
+{
+  "success": false,
+  "data": null,
+  "meta": null,
+  "errors": { "general": ["domain query parameter is required."] }
+}
 ```
 
 ---
@@ -179,6 +189,50 @@ GET /swagger
 ```
 
 Available in Development only.
+
+---
+
+## API Contract
+
+### ApiResponse\<T\> envelope
+
+Every .NET API endpoint returns this JSON envelope:
+
+```json
+{
+  "success": boolean,
+  "data": T | null,
+  "meta": { "page": number, "pageSize": number, "total": number } | null,
+  "errors": { "[fieldName]": ["message"] } | null
+}
+```
+
+The SvelteKit API client in `frontend/src/lib/server/api.ts` parses this envelope and throws a typed `ApiError` when `success` is `false`. The `errors` dictionary is keyed by field name for validation errors, or `"general"` for non-field errors.
+
+### Verifying the contract locally
+
+With both services running:
+
+```bash
+curl http://localhost:5000/api/pages/home
+curl "http://localhost:5000/api/promotions?domain=homepage&active=true"
+```
+
+Both should return `{ "success": true, "data": { ... }, "meta": null, "errors": null }`.
+
+### Seed data verification
+
+The homepage hero fields (`heroHeadline`, `heroSubheading`, `heroCTAPrimaryText`, `heroCTAPrimaryUrl`, `heroCTASecondaryText`, `heroCTASecondaryUrl`) are populated with real content from `recon/content.md`. If they are empty, drop and recreate the local database to trigger a fresh seed:
+
+```bash
+# Drop and recreate (loses all local data)
+sqllocaldb stop PFChangsDev15
+sqllocaldb delete PFChangsDev15
+sqllocaldb create PFChangsDev15
+sqllocaldb start PFChangsDev15
+# Then restart the API — MigrationHostedService re-applies migrations and reseeds
+dotnet run --project pfchangs.Api
+```
 
 ---
 
@@ -254,12 +308,13 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 24 tests across three suites. All must pass. CI runs this on every push.
+Runs all 50 tests across three suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
 | File | Tests | What it covers |
 |---|---|---|
+| `Api/ApiResponseEnvelopeTests.cs` | 4 | `ApiResponse<T>` camelCase serialisation, `Ok`/`Fail` shape, errors keyed by field |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
 | `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |
@@ -268,6 +323,10 @@ Runs all 24 tests across three suites. All must pass. CI runs this on every push
 | `Services/OloServiceCacheTests.cs` | 1 | Second call returns cached result, `IHttpClientFactory` not called twice |
 | `Validators/UpdatePageRequestValidatorTests.cs` | 2 | Valid payload passes, headline >200 chars fails |
 | `Validators/LoginRequestValidatorTests.cs` | 3 | Valid credentials pass, bad email fails, short password fails |
+| `Configuration/ConfigurationTests.cs` | 4 | `appsettings.Example.json` valid JSON, all 8 keys present, empty service credentials |
+| `Static/RobotsTxtTests.cs` | 6 | `robots.txt` exists, disallows `/admin` `/api` `/account`, `User-agent: *` |
+| `Infrastructure/DockerComposeTests.cs` | 5 | `docker-compose.yml` has SQL Server service, healthcheck, port 1433, named volume |
+| `Infrastructure/AzurePipelineTests.cs` | 7 | `azure-pipelines.yml` structure — stages, main-only deploy, coverage threshold, warnings |
 
 ### Coverage
 

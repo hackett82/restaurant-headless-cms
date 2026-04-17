@@ -34,16 +34,24 @@ export interface UpdateHeroFieldsDto {
 	heroCTASecondaryUrl: string | null;
 }
 
+interface PaginationMeta {
+	page: number;
+	pageSize: number;
+	total: number;
+}
+
 interface ApiEnvelope<T> {
 	success: boolean;
 	data: T;
-	error: string | null;
+	meta: PaginationMeta | null;
+	errors: Record<string, string[]> | null;
 }
 
 class ApiError extends Error {
 	constructor(
 		public readonly status: number,
-		message: string
+		message: string,
+		public readonly errors?: Record<string, string[]>
 	) {
 		super(message);
 		this.name = 'ApiError';
@@ -57,7 +65,10 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 	const envelope: ApiEnvelope<T> = await res.json();
 
 	if (!envelope.success) {
-		throw new ApiError(res.status, envelope.error ?? `HTTP ${res.status}`);
+		const firstMessage = envelope.errors
+			? Object.values(envelope.errors).flat()[0]
+			: undefined;
+		throw new ApiError(res.status, firstMessage ?? `HTTP ${res.status}`, envelope.errors ?? undefined);
 	}
 
 	return envelope.data;

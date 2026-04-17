@@ -53,6 +53,7 @@ public class PromotionsControllerTests
         var bad = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         var body = bad.Value.Should().BeOfType<ApiResponse<object>>().Subject;
         body.Success.Should().BeFalse();
-        body.Error.Should().Contain("domain");
+        body.Errors.Should().NotBeNull();
+        body.Errors!["general"][0].Should().Contain("domain");
     }
 }

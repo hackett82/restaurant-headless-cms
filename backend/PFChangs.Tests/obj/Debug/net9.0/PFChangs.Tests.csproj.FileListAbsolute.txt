@@ -490,3 +490,4 @@ C:\Repos\pfchangs-website\backend\PFChangs.Tests\obj\Debug\net9.0\refint\PFChang
 C:\Repos\pfchangs-website\backend\PFChangs.Tests\obj\Debug\net9.0\PFChangs.Tests.pdb
 C:\Repos\pfchangs-website\backend\PFChangs.Tests\obj\Debug\net9.0\PFChangs.Tests.genruntimeconfig.cache
 C:\Repos\pfchangs-website\backend\PFChangs.Tests\obj\Debug\net9.0\ref\PFChangs.Tests.dll
+C:\Repos\pfchangs-website\backend\PFChangs.Tests\bin\Debug\net9.0\appsettings.Example.json

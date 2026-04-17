@@ -1,7 +1,7 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj": {}
+    "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj": {}
   },
   "projects": {
     "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {
@@ -76,14 +76,14 @@
         }
       }
     },
-    "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj": {
+    "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj",
+        "projectUniqueName": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj",
         "projectName": "pfchangs.Infrastructure",
-        "projectPath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj",
+        "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\brian.hackett\\.nuget\\packages\\",
-        "outputPath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\obj\\",
+        "outputPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

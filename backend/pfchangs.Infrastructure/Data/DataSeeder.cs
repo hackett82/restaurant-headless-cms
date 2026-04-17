@@ -31,12 +31,13 @@ public static class DataSeeder
         // Backfill CMS hero fields whether page is new or already existed
         if (string.IsNullOrEmpty(homePage.HeroCTAPrimaryText))
         {
-            homePage.HeroHeadline = "Handcrafted Food. Handcrafted Experiences.";
-            homePage.HeroSubheading = "Bold Asian flavors, wok-fired classics, and legendary dishes.";
+            // Content sourced verbatim from recon/content.md (Wine Wednesday slide — primary text slide)
+            homePage.HeroHeadline = "Join Us For Wine Wednesday";
+            homePage.HeroSubheading = "Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Reserve a table today!";
             homePage.HeroCTAPrimaryText = "Make a Reservation";
             homePage.HeroCTAPrimaryUrl = "/reservations";
-            homePage.HeroCTASecondaryText = "Order Now";
-            homePage.HeroCTASecondaryUrl = "https://order.pfchangs.com/";
+            homePage.HeroCTASecondaryText = "Learn More";
+            homePage.HeroCTASecondaryUrl = "/offers/wine-wednesday";
         }
 
         await db.SaveChangesAsync();
