@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("pfchangs.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5cc3ddbf4d91f1260a69ea1f8d7831df71c87470")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a1e19dd3d699fed5fdd41a5e4aa2c83592b10d7b")]
 [assembly: System.Reflection.AssemblyProductAttribute("pfchangs.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pfchangs.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
