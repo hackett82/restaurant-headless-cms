@@ -247,6 +247,27 @@ The `Sitemap` directive references `https://pfchangs.com/sitemap.xml` which is a
 
 ---
 
+## TypeScript Types
+
+### Shared type definitions
+
+All shared TypeScript types live in `frontend/src/lib/types/`:
+
+| File | Contents |
+|---|---|
+| `api.ts` | `ApiResponse<T>` envelope, all DTO interfaces matching .NET response shapes, `ApiError` class, `PaginationMeta` |
+| `auth.ts` | `AuthUser`, `UserRole` union, `JwtPayload` |
+
+### SvelteKit ambient types (`app.d.ts`)
+
+`frontend/src/app.d.ts` defines `App.Locals`, `App.PageData`, and `App.Error`. `App.Locals.user` is the decoded JWT payload available in every `+page.server.ts` via the `locals` object.
+
+### Adding new DTOs
+
+When a new .NET API endpoint is added, add the corresponding response DTO interface to `frontend/src/lib/types/api.ts` before building the SvelteKit page that consumes it. DTO field names must be camelCase to match the .NET `JsonNamingPolicy.CamelCase` serialisation.
+
+---
+
 ## Key Rules (see also `frontend-CLAUDE.md`)
 
 - **Never call the API from `.svelte` files** — use `+page.server.ts` only

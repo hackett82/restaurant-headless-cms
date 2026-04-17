@@ -1,0 +1,122 @@
+import type { AuthUser } from './auth';
+
+export interface ApiResponse<T> {
+	success: boolean;
+	data: T | null;
+	meta: PaginationMeta | null;
+	errors: Record<string, string[]> | null;
+}
+
+export interface PaginationMeta {
+	page: number;
+	pageSize: number;
+	total: number;
+	totalPages: number;
+}
+
+export class ApiError extends Error {
+	constructor(
+		public readonly status: number,
+		public readonly errors: Record<string, string[]> | null,
+		message: string
+	) {
+		super(message);
+		this.name = 'ApiError';
+	}
+}
+
+export interface PageDto {
+	id: number;
+	slug: string;
+	title: string;
+	heroHeadline: string;
+	heroSubheading: string;
+	heroCTAPrimaryText: string;
+	heroCTAPrimaryUrl: string;
+	heroCTASecondaryText: string;
+	heroCTASecondaryUrl: string;
+	sectionsJson: string;
+	isPublished: boolean;
+	publishedAt: string | null;
+}
+
+export interface PromotionDto {
+	id: number;
+	title: string;
+	body: string;
+	imageUrl: string | null;
+	domain: string;
+	isActive: boolean;
+	startsAt: string | null;
+	endsAt: string | null;
+}
+
+export interface LocationDto {
+	id: number;
+	slug: string;
+	name: string;
+	address: string;
+	city: string;
+	state: string;
+	zip: string;
+	phone: string;
+	isActive: boolean;
+	latitude: number;
+	longitude: number;
+	googlePlaceId: string | null;
+	oloRestaurantId: string;
+	hoursJson: string;
+	parkingInfo: string | null;
+	orderModesJson: string;
+	highlightsJson: string;
+	happyHourDescription: string | null;
+	specialEventsJson: string;
+	aboutCopy: string | null;
+	operatingPartnerName: string | null;
+	executiveChefName: string | null;
+}
+
+export interface RewardsTierDto {
+	id: number;
+	name: string;
+	pointsRequired: number;
+	perksJson: string;
+	color: string;
+	sortOrder: number;
+}
+
+export interface SearchResultsDto {
+	locations: LocationSearchResultDto[];
+	pages: PageSearchResultDto[];
+	promotions: PromotionSearchResultDto[];
+	meta: { query: string; totalResults: number };
+}
+
+export interface LocationSearchResultDto {
+	id: number;
+	name: string;
+	slug: string;
+	address: string;
+	city: string;
+	state: string;
+	phone: string;
+}
+
+export interface PageSearchResultDto {
+	id: number;
+	title: string;
+	slug: string;
+}
+
+export interface PromotionSearchResultDto {
+	id: number;
+	title: string;
+	imageUrl: string | null;
+	domain: string;
+}
+
+export interface LoginResponseDto {
+	token: string;
+	refreshToken: string;
+	user: AuthUser;
+}

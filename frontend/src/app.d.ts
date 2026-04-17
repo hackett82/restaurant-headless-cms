@@ -1,10 +1,29 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
+// See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
+		interface Error {
+			message: string;
+			status?: number;
+			code?: string;
+		}
+
+		interface Locals {
+			user: {
+				id: string;
+				email: string;
+				role: 'SuperAdmin' | 'ContentEditor' | 'LocationManager' | 'Viewer';
+				punchhUserId: string | null;
+			} | null;
+			token: string | null;
+			previewMode: boolean;
+		}
+
+		interface PageData {
+			user?: App.Locals['user'];
+		}
+
 		// interface PageState {}
 		// interface Platform {}
 	}
