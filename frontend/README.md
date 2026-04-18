@@ -81,14 +81,18 @@ src/
 │   ├── server/
 │   │   └── api.ts                  ★ Typed API client — all .NET API calls go here
 │   ├── types/
-│   │   ├── api.ts                  ApiResponse<T>, DTO interfaces, ApiError
+│   │   ├── api.ts                  ApiResponse<T>, DTO interfaces, ApiError, SearchResultsDto
 │   │   └── auth.ts                 AuthUser, JwtPayload, type guards, session DTOs
 │   ├── components/
-│   │   └── ui/
-│   │       ├── Nav.svelte          Fixed black nav bar — auth-aware, admin link
-│   │       ├── Footer.svelte       Footer columns + also-of-interest bar
-│   │       ├── CookieConsentBanner.svelte  Placeholder (Script 6 replaces)
-│   │       └── PageMeta.svelte     <svelte:head> wrapper (title, description, noindex)
+│   │   ├── ui/
+│   │   │   ├── Nav.svelte          Fixed black nav bar — auth-aware, admin link
+│   │   │   ├── Footer.svelte       Footer columns + also-of-interest bar
+│   │   │   ├── CookieConsentBanner.svelte  Cookie consent (consent_preferences, 365 days, /admin hidden)
+│   │   │   └── PageMeta.svelte     <svelte:head> wrapper (title, description, noindex, OG, JSON-LD)
+│   │   ├── admin/
+│   │   │   └── ConfirmModal.svelte ★ Delete confirmation dialog (danger/warning variant, Escape key, ARIA)
+│   │   └── search/
+│   │       └── SearchResultGroup.svelte  Grouped search result list (heading + result cards)
 │   └── vitest-examples/            Scaffold examples (can be deleted)
 └── routes/
     ├── +layout.server.ts           Exposes user, previewMode, authProvider to all pages
@@ -96,12 +100,18 @@ src/
     ├── +page.svelte                Homepage (hero carousel, LTO cards, rewards)
     ├── +page.server.ts             Homepage load — fetches page + promotions from API
     ├── +error.svelte               Branded error page (404 / 5xx variants)
+    ├── search/
+    │   ├── +page.svelte            ★ Search results page — grouped by Pages, Promotions, Locations
+    │   └── +page.server.ts         SSR load: reads ?q=, calls fetchSearch(), handles short/empty query
     ├── admin/
     │   ├── +page.svelte            CMS dashboard — links to page editors
-    │   └── pages/
-    │       └── home/
-    │           ├── +page.svelte    Homepage hero editor (6 text inputs)
-    │           └── +page.server.ts load + save form action → PUT /api/pages/home
+    │   ├── pages/
+    │   │   └── home/
+    │   │       ├── +page.svelte    Homepage hero editor (6 text inputs)
+    │   │       └── +page.server.ts load + save form action → PUT /api/pages/home
+    │   └── search/
+    │       ├── +page.svelte        ★ Search settings — toggle categories, set limits
+    │       └── +page.server.ts     load (GET /api/admin/search-config) + save action (PUT)
     └── demo/                       Scaffold demo pages (can be deleted)
 ```
 
@@ -171,7 +181,10 @@ const res = await fetch(`${PUBLIC_API_URL}/api/pages/home`);
 | `fetchLocations({ active?, state?, near?, limit? }, token?)` | `GET /api/locations` |
 | `fetchLocation(slug, token?)` | `GET /api/locations/{slug}` |
 | `fetchRewardsTiers(token?)` | `GET /api/rewards/tiers` |
-| `fetchSearch(query, token?)` | `GET /api/search?q=` |
+| `fetchSearch(query, token?)` | `GET /api/search?q=` — returns `SearchResultsDto` |
+| `fetchSearchConfig(token)` | `GET /api/admin/search-config` — Admin+ only |
+| `updateSearchConfig(config, token)` | `PUT /api/admin/search-config` — Admin+ only |
+| `createAuditLog(action, entityType, token, entityId?, detail?)` | `POST /api/admin/audit` — Admin+ only |
 | `fetchMenu(restaurantId?, token?)` | `GET /api/menu` |
 
 ### Error handling

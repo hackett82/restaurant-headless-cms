@@ -209,6 +209,28 @@ export async function fetchSearch(
 	);
 }
 
+// ─── Search ───────────────────────────────────────────────────────────────────
+
+export async function fetchSearchConfig(token: string): Promise<unknown> {
+	return apiFetch<unknown>('/api/admin/search-config', {}, token);
+}
+
+export async function updateSearchConfig(
+	config: {
+		pagesEnabled: boolean;
+		promotionsEnabled: boolean;
+		locationsEnabled: boolean;
+		maxResultsPerCategory: number;
+		minQueryLength: number;
+	},
+	token: string
+): Promise<unknown> {
+	return apiFetch<unknown>('/api/admin/search-config', {
+		method: 'PUT',
+		body: JSON.stringify(config)
+	}, token);
+}
+
 // ─── Audit log ───────────────────────────────────────────────────────────────
 
 export async function createAuditLog(

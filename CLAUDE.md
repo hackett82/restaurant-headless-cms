@@ -274,6 +274,47 @@ claude "Using the Playwright Chrome MCP:
 
 ---
 
+## Search Capability — Required Evaluation for New Pages
+
+Every time a new public-facing route or content type is added to this project, the
+build agent **must** evaluate whether it should be included in site search results.
+This is not optional — search discoverability is part of the definition of done for
+any new page.
+
+### Checklist for new page or content type work
+
+1. **Should this content appear in search results?**
+   - Yes for: new CMS pages, new content entities (e.g. Locations, Events, MenuItems)
+   - No for: admin-only pages, auth routes, utility pages (`/search`, `/sitemap`, etc.)
+
+2. **If yes — is the entity already covered by `SearchService.cs`?**
+   - `SearchService` in `PFChangs.Infrastructure` currently searches `Pages` and `Promotions`.
+   - If you add a new entity (e.g. `Location`, `MenuItem`), add a search branch in
+     `SearchService.SearchAsync()` gated on the corresponding `SearchConfig` toggle.
+
+3. **Does `SearchConfig` need a new toggle?**
+   - Each searchable content category has a bool toggle in the `SearchConfig` entity
+     (`PagesEnabled`, `PromotionsEnabled`, `LocationsEnabled`, …).
+   - Add a new property + EF migration + admin UI field for each new category.
+
+4. **Does `SearchResultsDto` need a new results list?**
+   - C#: add a new `IReadOnlyList<YourResultDto>` property to `SearchResultsDto.cs`.
+   - TypeScript: mirror the change in `frontend/src/lib/types/api.ts`.
+
+5. **Does the frontend `/search` page need a new `<SearchResultGroup>`?**
+   - Add a new `<SearchResultGroup heading="..." items={...} />` block in
+     `src/routes/search/+page.svelte` for the new category.
+
+6. **Does the admin `/admin/search` page need a new toggle?**
+   - Add a new `<label class="toggle-row">` in
+     `src/routes/admin/search/+page.svelte` so admins can enable/disable the category.
+
+Skipping this evaluation is not permitted. If the new content type genuinely should
+not appear in search, note that explicitly in the commit message so future agents
+do not re-evaluate it.
+
+---
+
 ## What Agents Should Not Do
 
 - Do not add new npm packages to `/frontend` without checking whether the

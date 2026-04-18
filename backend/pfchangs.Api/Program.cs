@@ -30,6 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IPageRepository, PageRepository>();
 builder.Services.AddScoped<IPromotionRepository, PromotionRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<ISearchConfigRepository, SearchConfigRepository>();
 
 // Services
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -40,6 +41,7 @@ builder.Services.AddScoped<IPunchhService, MockPunchhService>();
 builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IOloService, OloService>();
+builder.Services.AddScoped<ISearchService, SearchService>();
 
 builder.Services.AddHostedService<MigrationHostedService>();
 

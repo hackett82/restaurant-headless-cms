@@ -156,6 +156,38 @@ namespace pfchangs.Infrastructure.Migrations
 
                     b.ToTable("Promotions");
                 });
+
+            modelBuilder.Entity("PFChangs.Core.Entities.SearchConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("LocationsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxResultsPerCategory")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(10);
+
+                    b.Property<int>("MinQueryLength")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(2);
+
+                    b.Property<bool>("PagesEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PromotionsEnabled")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SearchConfig");
+                });
 #pragma warning restore 612, 618
         }
     }

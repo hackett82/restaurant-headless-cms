@@ -23,14 +23,23 @@ Pure domain layer. References FluentValidation only.
 |---|---|
 | `Entities/Page.cs` | CMS page — slug, title, hero JSON, sections JSON, 6 hero text fields, published flag |
 | `Entities/Promotion.cs` | Marketing promotion — title, body, image URL, domain tag, active window |
+| `Entities/AuditLogEntry.cs` | Admin audit trail — action, entityType, entityId, performedBy, detail, timestamp |
+| `Entities/SearchConfig.cs` | Single-row search configuration — per-category toggles, maxResultsPerCategory, minQueryLength |
 | `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(errors)` factory methods |
 | `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `LoginResponse` records |
+| `DTOs/AuditLogDto.cs` | Audit log read model returned from `GET /api/admin/audit` |
+| `DTOs/SearchResultsDto.cs` | `SearchResultsDto`, `PageSearchResultDto`, `PromotionSearchResultDto`, `LocationSearchResultDto`, `SearchMeta` |
 | `Repositories/IPageRepository` | `GetBySlugAsync`, `UpdateHeroAsync` |
 | `Repositories/IPromotionRepository` | `GetActiveByDomainAsync(string domain)` |
+| `Repositories/IAuditLogRepository` | `AddAsync`, `GetAllAsync(page, pageSize)` |
+| `Repositories/ISearchConfigRepository` | `GetAsync()`, `UpdateAsync(config)` |
+| `Requests/CreateAuditLogRequest.cs` | FluentValidation — action/entityType max-length |
+| `Requests/UpdateSearchConfigRequest.cs` | FluentValidation — maxResultsPerCategory 1–50, minQueryLength 1–10 |
 | `Services/IEmailService` | `SendAsync(to, subject, htmlBody)` |
 | `Services/IPunchhService` | `GetMemberAsync`, `GetOffersAsync` |
 | `Services/IOloService` | `GetRestaurantsAsync` |
 | `Services/IJwtService` | `GenerateToken(userId, email, role)` |
+| `Services/ISearchService` | `SearchAsync(query)` — returns grouped `SearchResultsDto` |
 | `Validators/UpdatePageRequestValidator` | FluentValidation — URL format, headline max-length |
 | `Validators/LoginRequestValidator` | FluentValidation — email format, password min-length |
 
@@ -40,15 +49,18 @@ Data access and service implementation layer. References Core only.
 
 | File | Purpose |
 |---|---|
-| `Data/AppDbContext.cs` | EF Core 9 `DbContext`; unique index on `Page.Slug` |
+| `Data/AppDbContext.cs` | EF Core 9 `DbContext`; unique index on `Page.Slug`; DbSets for Pages, Promotions, AuditLog, SearchConfig |
 | `Data/DataSeeder.cs` | Idempotent seed: home page + 3 homepage promotions |
 | `Repositories/PageRepository.cs` | Queries published pages by slug |
 | `Repositories/PromotionRepository.cs` | Queries active promotions in date window by domain |
+| `Repositories/AuditLogRepository.cs` | Writes entries; paged read ordered by timestamp descending |
+| `Repositories/SearchConfigRepository.cs` | Singleton read with lazy-init default row; atomic update |
 | `Services/MigrationHostedService.cs` | `IHostedService` that runs `MigrateAsync` + `DataSeeder` on startup |
 | `Services/NullEmailService.cs` | `IEmailService` no-op — registered when `Email:SmtpHost` is absent |
 | `Services/MockPunchhService.cs` | `IPunchhService` stub — registered when `Punchh:BaseUrl` is absent |
 | `Services/OloService.cs` | `IOloService` stub — caches restaurant list, uses `IHttpClientFactory` |
 | `Services/JwtService.cs` | `IJwtService` — signs HS256 tokens from `Jwt:Secret` config |
+| `Services/SearchService.cs` | `ISearchService` — EF Core `Contains()` across Pages and Promotions; respects `SearchConfig` toggles |
 | `Migrations/` | EF-generated migration history |
 
 **NuGet packages**
@@ -66,10 +78,12 @@ ASP.NET Core Web API. References Core and Infrastructure.
 
 | File | Purpose |
 |---|---|
-| `Program.cs` | DI registration, CORS, Swagger, `MigrationHostedService` |
+| `Program.cs` | DI registration, CORS, Swagger, JWT bearer auth, `MigrationHostedService` |
 | `Controllers/PagesController.cs` | `GET /api/pages/{slug}`, `PUT /api/pages/{slug}` |
 | `Controllers/PromotionsController.cs` | `GET /api/promotions?domain=&active=` |
 | `Controllers/AuthController.cs` | `POST /api/auth/login`, `POST /api/auth/forgot-password` |
+| `Controllers/AuditController.cs` | `POST /api/admin/audit` (Admin+), `GET /api/admin/audit` (SuperAdmin) |
+| `Controllers/SearchController.cs` | `GET /api/search?q=` (public), `GET/PUT /api/admin/search-config` (Admin+) |
 
 **NuGet packages**
 - `Swashbuckle.AspNetCore` 7
@@ -179,6 +193,80 @@ GET /api/promotions?domain={domain}&active={true|false}
   "errors": { "general": ["domain query parameter is required."] }
 }
 ```
+
+---
+
+### Search
+
+```
+GET /api/search?q={query}
+```
+
+Public — no authentication required. Returns grouped results across Pages and Promotions. Locations returns an empty array until the Location entity is built.
+
+**Query parameters**
+
+| Param | Required | Description |
+|---|---|---|
+| `q` | yes | Search term. Minimum length enforced by `SearchConfig.MinQueryLength` (default 2). |
+
+**200 OK**
+```json
+{
+  "success": true,
+  "data": {
+    "pages": [{ "id": 1, "title": "Home", "slug": "home" }],
+    "promotions": [{ "id": 2, "title": "Happy Hour", "imageUrl": "...", "domain": "homepage" }],
+    "locations": [],
+    "meta": { "query": "happy", "totalResults": 2 }
+  }
+}
+```
+
+**400 Bad Request** — missing or too-short `q`
+```json
+{ "success": false, "errors": { "general": ["Search query must be at least 2 characters."] } }
+```
+
+---
+
+### Search Config (Admin)
+
+```
+GET  /api/admin/search-config    — requires Admin or SuperAdmin JWT
+PUT  /api/admin/search-config    — requires Admin or SuperAdmin JWT
+```
+
+Controls which content categories appear in search results and enforces query length limits. Stored in the single-row `SearchConfig` table — defaults are inserted on first access if the row is missing.
+
+**PUT request body**
+```json
+{
+  "pagesEnabled": true,
+  "promotionsEnabled": true,
+  "locationsEnabled": false,
+  "maxResultsPerCategory": 10,
+  "minQueryLength": 2
+}
+```
+
+Validation: `maxResultsPerCategory` must be 1–50; `minQueryLength` must be 1–10.
+
+---
+
+### Audit Log (Admin)
+
+```
+POST /api/admin/audit    — requires Admin or SuperAdmin JWT
+GET  /api/admin/audit    — requires SuperAdmin JWT
+```
+
+**POST body**
+```json
+{ "action": "DELETE_PAGE", "entityType": "Page", "entityId": "42", "detail": "Optional context" }
+```
+
+`performedBy` is extracted from the JWT `email` claim automatically — do not pass it in the body. The frontend calls `POST /api/admin/audit` inside every `onconfirm` callback on the `ConfirmModal` component (PRD §6.8).
 
 ---
 
@@ -308,7 +396,7 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 192 tests across three suites. All must pass. CI runs this on every push.
+Runs all 230 tests across suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
@@ -321,9 +409,13 @@ Runs all 192 tests across three suites. All must pass. CI runs this on every pus
 | `Frontend/PageMetaTests.cs` | 21 | `PageMeta.svelte` (title/description/canonical/noindex/previewMode props, org name append, canonical link, robots index/noindex, OG tags, Twitter Card, JSON-LD @html), `jsonLd.ts` (buildRestaurantJsonLd, buildFaqJsonLd with 4 questions, buildWebsiteJsonLd with SearchAction), homepage usage |
 | `Frontend/LayoutTests.cs` | 26 | `+layout.server.ts` (user/previewMode/authProvider), `+layout.svelte` (app.css, Nav, Footer, CookieConsentBanner, preview banner, main landmark, aria-label), `Nav.svelte` (user prop, no offers/beverages, transparent header, #000000 nav, admin link), `Footer.svelte` (privacy-policy, cookie-policy, terms-of-use, also-of-interest bar), `CookieConsentBanner.svelte` (file exists) |
 | `Frontend/CookieConsentTests.cs` | 21 | `CookieConsentBanner.svelte` — file existence, consent_preferences cookie name, 365-day expiry, getCookie/setCookie helpers, analytics=false default, /admin hidden, tracking notice copy, privacy-policy/terms-of-use links, here. link, acceptAll(), black accept button, fixed position, bottom: 0, z-index: 1000, prefsModalOpen, analyticsEnabled toggle, savePreferences(), no hardcoded hex |
+| `Frontend/ConfirmModalTests.cs` | 12 | `ConfirmModal.svelte` — runes mode, title/message/variant/onconfirm/oncancel props, role=dialog, aria-modal, Escape key, fixed overlay, var(--pfc-red) danger variant |
+| `Frontend/SearchPageTests.cs` | 10 | `search/+page.server.ts` (q param, fetchSearch, query passthrough), `search/+page.svelte` (form, no-results state, PageMeta), `SearchResultGroup.svelte` (heading/items props) |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
 | `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |
+| `Controllers/AuditControllerTests.cs` | 7 | POST 200 with valid body, 400 on empty action/entityType, performedBy from JWT email, GET paged results, out-of-range pageSize normalised, detail >1000 chars fails |
+| `Controllers/SearchControllerTests.cs` | 8 | Null/empty q → 400, too-short q → 400 with message, valid query → 200, whitespace trimmed, GetConfig returns current config, UpdateConfig saves, invalid maxResults → 400 |
 | `Services/MockPunchhServiceTests.cs` | 4 | Known/unknown member lookup, known/unknown offers |
 | `Services/NullEmailServiceTests.cs` | 2 | `SendAsync` never throws, completes successfully |
 | `Services/OloServiceCacheTests.cs` | 1 | Second call returns cached result, `IHttpClientFactory` not called twice |
