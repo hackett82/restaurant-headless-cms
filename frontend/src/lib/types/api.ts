@@ -116,3 +116,15 @@ export interface PromotionSearchResultDto {
 	domain: string;
 }
 
+export interface SeedCategoryStatus {
+	category: string;
+	status: 'seeded' | 'empty' | 'locked';
+	count: number;
+}
+
+export interface SeedStatusDto {
+	homePage: SeedCategoryStatus;
+	promotions: SeedCategoryStatus;
+	isProductionEnvironment: boolean;
+}
+

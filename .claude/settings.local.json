@@ -24,7 +24,10 @@
       "Bash(taskkill /PID 20580 /F)",
       "PowerShell(Stop-Process *)",
       "PowerShell(Get-Process | Where-Object { $_.Name -match \"dotnet|pfchangs|node\" } | Select-Object Id, Name, CPU | Format-Table -AutoSize)",
-      "PowerShell(Get-WmiObject *)"
+      "PowerShell(Get-WmiObject *)",
+      "Bash(git commit *)",
+      "Bash(taskkill /F /IM dotnet.exe)",
+      "Bash(taskkill /F /IM node.exe)"
     ]
   },
   "hooks": {

@@ -5,7 +5,8 @@ import type {
 	PromotionDto,
 	LocationDto,
 	RewardsTierDto,
-	SearchResultsDto
+	SearchResultsDto,
+	SeedStatusDto
 } from '$lib/types/api';
 import { ApiError } from '$lib/types/api';
 import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
@@ -260,4 +261,14 @@ export async function fetchMenu(
 		? `/api/menu?restaurantId=${encodeURIComponent(restaurantId)}`
 		: '/api/menu';
 	return apiFetch<unknown>(path, {}, token);
+}
+
+// ─── Seed validation ──────────────────────────────────────────────────────────
+
+export async function fetchSeedStatus(token: string): Promise<SeedStatusDto> {
+	return apiFetch<SeedStatusDto>('/api/admin/seed/status', {}, token);
+}
+
+export async function triggerSeedFill(token: string): Promise<SeedStatusDto> {
+	return apiFetch<SeedStatusDto>('/api/admin/seed/fill', { method: 'POST' }, token);
 }

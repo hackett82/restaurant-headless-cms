@@ -25,6 +25,17 @@
 				<a href="/admin/pages/home" class="page-card__link">Edit →</a>
 			</li>
 		</ul>
+
+		<h2 class="section-heading">Tools</h2>
+		<ul class="page-list">
+			<li class="page-card">
+				<div class="page-card__info">
+					<span class="page-card__name">Seed Data Status</span>
+					<span class="page-card__slug">Check and fill missing default content</span>
+				</div>
+				<a href="/admin/seed-status" class="page-card__link">Open →</a>
+			</li>
+		</ul>
 	</main>
 </div>
 
@@ -82,6 +93,13 @@
 		font-size: 14px;
 		color: #666;
 		margin: 0 0 28px;
+	}
+
+	.section-heading {
+		font-size: 16px;
+		font-weight: 700;
+		color: #555;
+		margin: 2rem 0 0.75rem;
 	}
 
 	.page-list {

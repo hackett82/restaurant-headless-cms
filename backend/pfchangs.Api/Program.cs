@@ -42,6 +42,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IOloService, OloService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
+builder.Services.AddScoped<ISeedValidationService, SeedValidationService>();
 
 builder.Services.AddHostedService<MigrationHostedService>();
 

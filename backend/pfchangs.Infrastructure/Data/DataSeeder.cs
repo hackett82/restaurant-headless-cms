@@ -5,8 +5,11 @@ namespace PFChangs.Infrastructure.Data;
 
 public static class DataSeeder
 {
-    public static async Task SeedAsync(AppDbContext db)
+    public static async Task SeedAsync(AppDbContext db, bool isProduction = false)
     {
+        if (isProduction)
+            return;
+
         await SeedHomePageAsync(db);
         await SeedPromotionsAsync(db);
     }
