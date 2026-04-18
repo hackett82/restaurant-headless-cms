@@ -313,6 +313,44 @@ static/
 
 ---
 
+## SEO and PageMeta
+
+### PageMeta.svelte
+
+Every public `+page.svelte` must include `PageMeta`. Admin pages must pass `noindex={true}`. Preview pages pass `previewMode={true}`.
+
+```svelte
+import PageMeta from '$lib/components/ui/PageMeta.svelte';
+
+<PageMeta
+  title="Page title here"
+  description="150-160 character description"
+  canonical="https://pfchangs.com/path"
+  ogImage="/images/og-image.jpg"
+  noindex={false}
+  jsonLd={buildRestaurantJsonLd(location)}
+/>
+```
+
+**Title behaviour:** if the title already contains `'P.F. Chang'` it is used as-is. Otherwise `' | P.F. Chang's'` is appended automatically.
+
+### JSON-LD utilities (`src/lib/utils/jsonLd.ts`)
+
+| Function | Schema type | Used on |
+|---|---|---|
+| `buildRestaurantJsonLd(location)` | `Restaurant` + `PostalAddress` + `GeoCoordinates` | Location detail pages |
+| `buildFaqJsonLd(location)` | `FAQPage` with 4 Q&As | Location detail pages |
+| `buildWebsiteJsonLd()` | `WebSite` + `SearchAction` | Homepage |
+
+### noindex rules
+
+- All `/admin/*` pages: `noindex={true}`
+- All `?preview=true` pages: `previewMode={true}` (auto noindex)
+- All public content pages: no `noindex` prop (defaults to `false`)
+- Error pages (`+error.svelte`): no noindex (Google handles 404s naturally)
+
+---
+
 ## SEO Configuration
 
 ### robots.txt

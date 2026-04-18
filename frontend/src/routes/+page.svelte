@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageMeta from '$lib/components/ui/PageMeta.svelte';
+	import { buildWebsiteJsonLd } from '$lib/utils/jsonLd';
 	import type { PageData } from './+page.server';
 
 	let { data }: { data: PageData } = $props();
@@ -31,8 +32,11 @@
 </script>
 
 <PageMeta
-	title={data.page.title}
-	description="Bold Asian flavors, wok-fired classics, and legendary dishes like Chicken Lettuce Wraps, Mongolian Beef and Chang's Spicy Chicken—experience the flavor at P.F. Chang's."
+	title="P.F. Chang's | Asian Inspired | Chinese Food Restaurant"
+	description="P.F. Chang's brings Asian-inspired cuisine to life with fresh ingredients and bold flavors. Order online, find a location, or make a reservation today."
+	canonical="https://pfchangs.com"
+	ogImage="/og-default.jpg"
+	jsonLd={buildWebsiteJsonLd()}
 />
 
 <!-- ============================================================
