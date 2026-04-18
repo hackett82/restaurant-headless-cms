@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "s8dkgnsNWFk=",
+  "dgSpecHash": "01AEX6V81M4=",
   "success": true,
-  "projectFilePath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api\\pfchangs.Api.csproj",
+  "projectFilePath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Api\\pfchangs.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\brian.hackett\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\brian.hackett\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",

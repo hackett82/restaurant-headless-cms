@@ -14,7 +14,12 @@
   );
 
   const pageItems = $derived(
-    data.results?.pages.map((p) => ({ id: p.id, title: p.title, slug: p.slug, href: `/${p.slug}` })) ?? []
+    data.results?.pages.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      href: p.slug === 'home' ? '/' : `/${p.slug}`
+    })) ?? []
   );
 
   const promoItems = $derived(

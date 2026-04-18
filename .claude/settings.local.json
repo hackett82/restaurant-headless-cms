@@ -22,7 +22,9 @@
       "Bash(dotnet run *)",
       "Bash(curl -s \"http://localhost:5000/api/search?q=home\")",
       "Bash(taskkill /PID 20580 /F)",
-      "PowerShell(Stop-Process *)"
+      "PowerShell(Stop-Process *)",
+      "PowerShell(Get-Process | Where-Object { $_.Name -match \"dotnet|pfchangs|node\" } | Select-Object Id, Name, CPU | Format-Table -AutoSize)",
+      "PowerShell(Get-WmiObject *)"
     ]
   },
   "hooks": {

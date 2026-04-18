@@ -5313,8 +5313,8 @@
     },
     "pfchangs.Api/1.0.0": {
       "type": "project",
-      "path": "../PFChangs.Api/pfchangs.Api.csproj",
-      "msbuildProject": "../PFChangs.Api/pfchangs.Api.csproj"
+      "path": "../pfchangs.Api/pfchangs.Api.csproj",
+      "msbuildProject": "../pfchangs.Api/pfchangs.Api.csproj"
     },
     "pfchangs.Core/1.0.0": {
       "type": "project",
@@ -5374,8 +5374,8 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Api\\pfchangs.Api.csproj": {
-              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Api\\pfchangs.Api.csproj"
+            "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api\\pfchangs.Api.csproj": {
+              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api\\pfchangs.Api.csproj"
             },
             "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {
               "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj"
