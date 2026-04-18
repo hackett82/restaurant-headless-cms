@@ -351,6 +351,50 @@ import PageMeta from '$lib/components/ui/PageMeta.svelte';
 
 ---
 
+## Cookie Consent
+
+### CookieConsentBanner.svelte
+
+Built from Playwright recon of the live pfchangs.com banner. Recon output is in `recon/cookie-banner-notes.md`.
+
+### Behaviour
+
+- Appears on first visit when no `consent_preferences` cookie exists
+- Does **not** appear on `/admin/*` routes (checked via `$page.url.pathname`)
+- **Accept (✕):** sets `consent_preferences=analytics=false` for 365 days, removes banner
+- **Manage Preferences ("here." link):** modal with analytics toggle (disabled — post-launch)
+- **Save Preferences:** writes cookie and closes modal and banner
+
+### Cookie specification
+
+| Property | Value |
+|---|---|
+| Name | `consent_preferences` |
+| Value | `analytics=false` (post-launch: `analytics=true/false`) |
+| Expiry | 365 days |
+| Path | `/` |
+| SameSite | `Lax` |
+| HttpOnly | `false` (must be JS-readable to gate analytics) |
+
+### Visual spec (from recon)
+
+| Property | Value |
+|---|---|
+| Position | `fixed; bottom: 0` |
+| Background | `var(--pfc-red)` = `#a6262f` |
+| Text | white, 10px |
+| z-index | 1000 |
+| Accept button | black background, white `✕`, 12px, sharp corners |
+
+### Adding analytics post-launch
+
+1. Enable the analytics toggle in the Manage Preferences modal (`analyticsEnabled` state)
+2. Change `setCookie` value to `analytics=true` when user accepts
+3. In `+layout.svelte` check `getCookie('consent_preferences')` before loading the analytics script
+4. The cookie infrastructure is already in place
+
+---
+
 ## SEO Configuration
 
 ### robots.txt

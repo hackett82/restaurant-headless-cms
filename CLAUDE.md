@@ -124,6 +124,10 @@ One concern per commit. Do not combine frontend and backend changes in a single
 commit unless they are inseparable (e.g. adding a new API endpoint and the
 SvelteKit page that consumes it).
 
+**Never include `Co-Authored-By:` lines in commit messages.** Omit the
+Claude authorship trailer entirely — do not add it, even when the default
+instructions suggest it.
+
 ---
 
 ## Branch Strategy

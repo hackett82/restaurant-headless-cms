@@ -308,7 +308,7 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 171 tests across three suites. All must pass. CI runs this on every push.
+Runs all 192 tests across three suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
@@ -320,6 +320,7 @@ Runs all 171 tests across three suites. All must pass. CI runs this on every pus
 | `Frontend/HooksTests.cs` | 28 | `src/hooks.server.ts` — file existence, type guard imports, cookie constants, httpOnly/secure/sameSite, cookie helpers, locals initialisation, locals population, `normalisedUser` (oid, preferred_username, Viewer default), local-only refresh rotation, new cookies on refresh, 302 admin redirect, `ADMIN_PUBLIC_ROUTES`, `/auth/callback`, preview mode from search param, no `Preview:Secret` in hooks |
 | `Frontend/PageMetaTests.cs` | 21 | `PageMeta.svelte` (title/description/canonical/noindex/previewMode props, org name append, canonical link, robots index/noindex, OG tags, Twitter Card, JSON-LD @html), `jsonLd.ts` (buildRestaurantJsonLd, buildFaqJsonLd with 4 questions, buildWebsiteJsonLd with SearchAction), homepage usage |
 | `Frontend/LayoutTests.cs` | 26 | `+layout.server.ts` (user/previewMode/authProvider), `+layout.svelte` (app.css, Nav, Footer, CookieConsentBanner, preview banner, main landmark, aria-label), `Nav.svelte` (user prop, no offers/beverages, transparent header, #000000 nav, admin link), `Footer.svelte` (privacy-policy, cookie-policy, terms-of-use, also-of-interest bar), `CookieConsentBanner.svelte` (file exists) |
+| `Frontend/CookieConsentTests.cs` | 21 | `CookieConsentBanner.svelte` — file existence, consent_preferences cookie name, 365-day expiry, getCookie/setCookie helpers, analytics=false default, /admin hidden, tracking notice copy, privacy-policy/terms-of-use links, here. link, acceptAll(), black accept button, fixed position, bottom: 0, z-index: 1000, prefsModalOpen, analyticsEnabled toggle, savePreferences(), no hardcoded hex |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
 | `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |
