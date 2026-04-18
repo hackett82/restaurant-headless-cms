@@ -274,6 +274,30 @@ claude "Using the Playwright Chrome MCP:
 
 ---
 
+## Manual Testing Steps — Required Format
+
+When the user asks for manual testing steps for any fix or feature, the response
+**must** include Swagger UI as one of the testing steps for any backend API endpoint
+involved.
+
+### Required structure for manual testing steps
+
+1. **Swagger UI** (`http://localhost:5000/swagger`) — use for all API endpoints:
+   - Expand the relevant endpoint in Swagger
+   - Fill in parameters and execute directly from the browser
+   - Verify the response shape, status code, and `success`/`errors` fields
+   - Test both the happy path and at least one error case (missing param, bad value, etc.)
+
+2. **Browser / frontend** — navigate to the relevant route and exercise the UI
+
+3. **curl** — include a curl command for any endpoint that is not covered by Swagger
+   (e.g. endpoints that require a Bearer token should show how to pass `-H "Authorization: Bearer {token}"`)
+
+Always include Swagger steps even if the fix is primarily frontend — if a frontend
+change calls any API endpoint, that endpoint should be verified in Swagger as well.
+
+---
+
 ## Search Capability — Required Evaluation for New Pages
 
 Every time a new public-facing route or content type is added to this project, the
