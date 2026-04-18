@@ -64,7 +64,6 @@ public class SearchController : ControllerBase
 
         var config = new SearchConfig
         {
-            Id = 1,
             PagesEnabled = request.PagesEnabled,
             PromotionsEnabled = request.PromotionsEnabled,
             LocationsEnabled = request.LocationsEnabled,

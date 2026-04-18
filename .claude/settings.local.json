@@ -18,7 +18,11 @@
       "Bash(dotnet add *)",
       "Bash(dotnet build *)",
       "Bash(dotnet ef *)",
-      "Bash(npx vitest *)"
+      "Bash(npx vitest *)",
+      "Bash(dotnet run *)",
+      "Bash(curl -s \"http://localhost:5000/api/search?q=home\")",
+      "Bash(taskkill /PID 20580 /F)",
+      "PowerShell(Stop-Process *)"
     ]
   },
   "hooks": {

@@ -2,7 +2,7 @@ namespace PFChangs.Core.Entities;
 
 public class SearchConfig
 {
-    public int Id { get; set; } = 1;
+    public int Id { get; set; }
     public bool PagesEnabled { get; set; } = true;
     public bool PromotionsEnabled { get; set; } = true;
     public bool LocationsEnabled { get; set; } = true;

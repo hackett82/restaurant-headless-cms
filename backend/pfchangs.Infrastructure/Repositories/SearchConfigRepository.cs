@@ -17,8 +17,8 @@ public class SearchConfigRepository : ISearchConfigRepository
         if (config is not null)
             return config;
 
-        // Seed default on first access
-        config = new SearchConfig { Id = 1 };
+        // Seed default on first access — let the IDENTITY column generate the Id
+        config = new SearchConfig();
         _db.SearchConfig.Add(config);
         await _db.SaveChangesAsync();
         return config;
@@ -34,9 +34,6 @@ public class SearchConfigRepository : ISearchConfigRepository
         existing.LocationsEnabled = updated.LocationsEnabled;
         existing.MaxResultsPerCategory = updated.MaxResultsPerCategory;
         existing.MinQueryLength = updated.MinQueryLength;
-
-        if (_db.Entry(existing).State == Microsoft.EntityFrameworkCore.EntityState.Detached)
-            _db.SearchConfig.Add(existing);
 
         await _db.SaveChangesAsync();
     }

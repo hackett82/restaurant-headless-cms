@@ -5313,8 +5313,8 @@
     },
     "pfchangs.Api/1.0.0": {
       "type": "project",
-      "path": "../pfchangs.Api/pfchangs.Api.csproj",
-      "msbuildProject": "../pfchangs.Api/pfchangs.Api.csproj"
+      "path": "../PFChangs.Api/pfchangs.Api.csproj",
+      "msbuildProject": "../PFChangs.Api/pfchangs.Api.csproj"
     },
     "pfchangs.Core/1.0.0": {
       "type": "project",
@@ -5323,8 +5323,8 @@
     },
     "pfchangs.Infrastructure/1.0.0": {
       "type": "project",
-      "path": "../pfchangs.Infrastructure/pfchangs.Infrastructure.csproj",
-      "msbuildProject": "../pfchangs.Infrastructure/pfchangs.Infrastructure.csproj"
+      "path": "../PFChangs.Infrastructure/pfchangs.Infrastructure.csproj",
+      "msbuildProject": "../PFChangs.Infrastructure/pfchangs.Infrastructure.csproj"
     }
   },
   "projectFileDependencyGroups": {
@@ -5374,14 +5374,14 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api\\pfchangs.Api.csproj": {
-              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Api\\pfchangs.Api.csproj"
+            "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Api\\pfchangs.Api.csproj": {
+              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Api\\pfchangs.Api.csproj"
             },
             "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj": {
               "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Core\\pfchangs.Core.csproj"
             },
-            "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj": {
-              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\pfchangs.Infrastructure\\pfchangs.Infrastructure.csproj"
+            "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj": {
+              "projectPath": "C:\\Repos\\pfchangs-website\\backend\\PFChangs.Infrastructure\\pfchangs.Infrastructure.csproj"
             }
           }
         }
