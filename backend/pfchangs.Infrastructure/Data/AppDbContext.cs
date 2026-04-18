@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Page> Pages => Set<Page>();
     public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,6 +26,17 @@ public class AppDbContext : DbContext
             e.HasKey(p => p.Id);
             e.Property(p => p.Title).HasMaxLength(500).IsRequired();
             e.Property(p => p.Domain).HasMaxLength(100).IsRequired();
+        });
+
+        modelBuilder.Entity<AuditLogEntry>(e =>
+        {
+            e.HasKey(a => a.Id);
+            e.Property(a => a.Action).HasMaxLength(100).IsRequired();
+            e.Property(a => a.EntityType).HasMaxLength(100).IsRequired();
+            e.Property(a => a.EntityId).HasMaxLength(100);
+            e.Property(a => a.PerformedBy).HasMaxLength(500);
+            e.Property(a => a.Detail).HasMaxLength(1000);
+            e.HasIndex(a => a.PerformedAt);
         });
     }
 }

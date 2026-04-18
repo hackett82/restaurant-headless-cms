@@ -1,0 +1,361 @@
+- generic [active] [ref=e1]:
+  - banner:
+    - navigation [ref=e2]:
+      - generic [ref=e3]:
+        - link "PFC-Logo" [ref=e4] [cursor=pointer]:
+          - /url: /home
+          - img "PFC-Logo" [ref=e5]
+        - link "Order" [ref=e6] [cursor=pointer]:
+          - /url: https://order.pfchangs.com/
+      - list:
+        - listitem:
+          - generic:
+            - generic:
+              - link "PFC Profile Rewards Login / Sign up":
+                - /url: /account/sign-in
+                - img "PFC Profile"
+                - generic: Rewards Login / Sign up
+        - listitem:
+          - link "Menu":
+            - /url: /menu
+        - listitem:
+          - link "Reservations":
+            - /url: /reservations
+        - listitem:
+          - link "Locations":
+            - /url: /locations/
+        - listitem:
+          - link "Happy Hour":
+            - /url: /menu/happy-hour
+        - listitem:
+          - link "Catering":
+            - /url: /catering
+        - listitem:
+          - link "BOOK YOUR EVENT":
+            - /url: /events
+        - listitem:
+          - link "FUNDRAISERS":
+            - /url: /fundraiser
+        - listitem:
+          - link "Gift cards":
+            - /url: /gift-cards
+        - listitem:
+          - link "Careers":
+            - /url: /careers
+  - main [ref=e11]:
+    - list [ref=e15]:
+      - listitem:
+        - generic:
+          - generic:
+            - figure [ref=e17]
+            - generic [ref=e19]:
+              - link "Make a Reservation (opens in a new window)" [ref=e20] [cursor=pointer]:
+                - /url: /reservations
+                - text: Make a Reservation
+                - generic [ref=e21]: (opens in a new window)
+              - button "Pause" [ref=e22] [cursor=pointer]:
+                - generic [ref=e23]: Pause
+      - listitem:
+        - generic:
+          - generic:
+            - img "wine-wed-carousel" [ref=e25]
+            - generic [ref=e26]:
+              - heading "Join Us For Wine Wednesday" [level=2] [ref=e27]:
+                - text: Join Us For
+                - text: Wine Wednesday
+              - paragraph [ref=e28]: Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Reserve a table today!
+              - link "Learn More" [ref=e29] [cursor=pointer]:
+                - /url: /offers/wine-wednesday
+      - listitem:
+        - generic:
+          - generic:
+            - img "lunch-carousel" [ref=e31]
+            - generic [ref=e32]:
+              - heading "Lunch specials Starting at $13.99*" [level=2] [ref=e33]:
+                - text: Lunch specials
+                - text: Starting at $13.99*
+              - paragraph [ref=e34]: Individual portions of our most popular entrees each served with soup or salad, plus your choice of rice and the option to upgrade to noodles.
+              - link "MAKE A RESERVATION" [ref=e35] [cursor=pointer]:
+                - /url: /reservations
+              - text: "*Available at select P.F. Chang's, open - 3pm. Select Entrees w/ side + rice or noodles. May combine w/ other discounts. Not valid on catering orders. Offer subject to change. Restrictions apply."
+    - list [ref=e42]:
+      - listitem [ref=e43]:
+        - generic [ref=e44]:
+          - heading "Flavor in Bloom Menu" [level=2] [ref=e45]:
+            - link "Flavor in Bloom Menu" [ref=e46] [cursor=pointer]:
+              - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu
+          - paragraph [ref=e48]:
+            - text: Celebrate the season with P.F. Chang’s, a limited-time menu inspired by cherry blossom season.
+            - text: Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - img "Miso Lobster Dumplings" [ref=e52]
+            - heading "Miso Lobster Dumplings" [level=3] [ref=e53]
+            - generic [ref=e55]:
+              - link "Order Now-Miso Lobster Dumplings-Flavor in Bloom Menu" [ref=e56] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Miso Lobster Dumplings" [ref=e57]
+                - text: Order Now
+              - link "See Details-Miso Lobster Dumplings-Flavor in Bloom Menu" [ref=e58] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/miso-lobster-dumplings
+                - img "info-Miso Lobster Dumplings" [ref=e59]
+                - text: See Details
+            - generic [ref=e60]: 1/8
+          - generic [ref=e61]:
+            - img "Butternut Squash Dumplings" [ref=e63]
+            - heading "Butternut Squash Dumplings" [level=3] [ref=e64]
+            - generic [ref=e66]:
+              - link "Order Now-Butternut Squash Dumplings-Flavor in Bloom Menu" [ref=e67] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Butternut Squash Dumplings" [ref=e68]
+                - text: Order Now
+              - link "See Details-Butternut Squash Dumplings-Flavor in Bloom Menu" [ref=e69] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/butternut-squash-dumplings
+                - img "info-Butternut Squash Dumplings" [ref=e70]
+                - text: See Details
+            - generic [ref=e71]: 2/8
+          - generic [ref=e72]:
+            - img "Mandarin Crunch Salad" [ref=e74]
+            - heading "Mandarin Crunch Salad" [level=3] [ref=e75]
+            - generic [ref=e77]:
+              - link "Order Now-Mandarin Crunch Salad-Flavor in Bloom Menu" [ref=e78] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Mandarin Crunch Salad" [ref=e79]
+                - text: Order Now
+              - link "See Details-Mandarin Crunch Salad-Flavor in Bloom Menu" [ref=e80] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/mandarin-crunch-salad
+                - img "info-Mandarin Crunch Salad" [ref=e81]
+                - text: See Details
+            - generic [ref=e82]: 3/8
+          - generic [ref=e83]:
+            - img "Firecracker Shrimp" [ref=e85]
+            - heading "Firecracker Shrimp" [level=3] [ref=e86]
+            - img "spicy" [ref=e88]
+            - generic [ref=e89]:
+              - link "Order Now-Firecracker Shrimp-Flavor in Bloom Menu" [ref=e90] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Firecracker Shrimp" [ref=e91]
+                - text: Order Now
+              - link "See Details-Firecracker Shrimp-Flavor in Bloom Menu" [ref=e92] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/firecracker-shrimp
+                - img "info-Firecracker Shrimp" [ref=e93]
+                - text: See Details
+            - generic [ref=e94]: 4/8
+          - generic [ref=e95]:
+            - img "Miso Glazed Salmon*" [ref=e97]
+            - heading "Miso Glazed Salmon*" [level=3] [ref=e98]
+            - generic [ref=e100]:
+              - link "Order Now-Miso Glazed Salmon*-Flavor in Bloom Menu" [ref=e101] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Miso Glazed Salmon*" [ref=e102]
+                - text: Order Now
+              - link "See Details-Miso Glazed Salmon*-Flavor in Bloom Menu" [ref=e103] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/miso-glazed-salmon
+                - img "info-Miso Glazed Salmon*" [ref=e104]
+                - text: See Details
+            - generic [ref=e105]: 5/8
+          - generic [ref=e106]:
+            - img "Chicken With Broccoli" [ref=e108]
+            - heading "Chicken With Broccoli" [level=3] [ref=e109]
+            - img "gfo" [ref=e111]
+            - generic [ref=e112]:
+              - link "Order Now-Chicken With Broccoli-Flavor in Bloom Menu" [ref=e113] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Chicken With Broccoli" [ref=e114]
+                - text: Order Now
+              - link "See Details-Chicken With Broccoli-Flavor in Bloom Menu" [ref=e115] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/chicken-with-broccoli
+                - img "info-Chicken With Broccoli" [ref=e116]
+                - text: See Details
+            - generic [ref=e117]: 6/8
+          - generic [ref=e118]:
+            - img "Banana Spring Rolls" [ref=e120]
+            - heading "Banana Spring Rolls" [level=3] [ref=e121]
+            - generic [ref=e123]:
+              - link "Order Now-Banana Spring Rolls-Flavor in Bloom Menu" [ref=e124] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-Banana Spring Rolls" [ref=e125]
+                - text: Order Now
+              - link "See Details-Banana Spring Rolls-Flavor in Bloom Menu" [ref=e126] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/banana-spring-rolls
+                - img "info-Banana Spring Rolls" [ref=e127]
+                - text: See Details
+            - generic [ref=e128]: 7/8
+          - generic [ref=e129]:
+            - img "New York-Style Cheesecake" [ref=e131]
+            - heading "New York-Style Cheesecake" [level=3] [ref=e132]
+            - generic [ref=e134]:
+              - link "Order Now-New York-Style Cheesecake-Flavor in Bloom Menu" [ref=e135] [cursor=pointer]:
+                - /url: https://pfchangsmenu.olo.com/
+                - img "order-New York-Style Cheesecake" [ref=e136]
+                - text: Order Now
+              - link "See Details-New York-Style Cheesecake-Flavor in Bloom Menu" [ref=e137] [cursor=pointer]:
+                - /url: https://www.pfchangs.com/menu/flavor-in-bloom-menu/new-york-style-cheesecake
+                - img "info-New York-Style Cheesecake" [ref=e138]
+                - text: See Details
+            - generic [ref=e139]: 8/8
+    - generic [ref=e145]:
+      - generic [ref=e147]:
+        - heading "Wine Wednesday" [level=3] [ref=e148]
+        - paragraph [ref=e149]: Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Bring your friends or coworkers and unwind with your favorite pours.
+        - link "learn-more-about-wine-wednesday" [ref=e150] [cursor=pointer]:
+          - /url: /offers/wine-wednesday
+          - text: Learn More
+      - img "wine-wed-home" [ref=e152]
+    - generic [ref=e158]:
+      - img "Rewards-offers-image" [ref=e160]
+      - generic [ref=e163]:
+        - heading "More Flavors. More Rewards." [level=3] [ref=e164]
+        - paragraph [ref=e165]: Sign up for 10% back in Chang's Ca$h® on all eligible purchases, free edamame every time you dine-in, a birthday reward, & exclusive VIP surprises!
+        - link "Sign Up Now" [ref=e166] [cursor=pointer]:
+          - /url: /account/sign-up
+        - text: "*"
+        - link "Terms & conditions apply." [ref=e167] [cursor=pointer]:
+          - /url: /rewards-terms
+  - contentinfo [ref=e168]:
+    - generic [ref=e170]:
+      - generic [ref=e174]:
+        - generic [ref=e175]: Also of Interest
+        - list [ref=e176]:
+          - listitem [ref=e177]:
+            - link "Delicious Deals and Rewards Program" [ref=e178] [cursor=pointer]:
+              - /url: https://www.pfchangs.com/offers
+          - listitem [ref=e179]:
+            - link "Gluten Free Menu Options" [ref=e180] [cursor=pointer]:
+              - /url: https://www.pfchangs.com/menu/gluten-free
+          - listitem [ref=e181]:
+            - link "Happy Hour Food and Drink Specials Menu" [ref=e182] [cursor=pointer]:
+              - /url: https://www.pfchangs.com/menu/happy-hour
+      - generic [ref=e183]:
+        - generic:
+          - link "home-page":
+            - /url: /home
+        - link "PFC-footer-logo" [ref=e185] [cursor=pointer]:
+          - /url: /home
+          - img "PFC-footer-logo" [ref=e186]
+      - generic [ref=e187]:
+        - generic [ref=e189]:
+          - heading "RESTAURANT" [level=6] [ref=e190]
+          - list [ref=e191]:
+            - listitem [ref=e192]:
+              - link "Order Now" [ref=e193] [cursor=pointer]:
+                - /url: https://order.pfchangs.com/
+            - listitem [ref=e194]:
+              - link "Make A Reservation" [ref=e195] [cursor=pointer]:
+                - /url: /reservations
+            - listitem [ref=e196]:
+              - link "Rewards" [ref=e197] [cursor=pointer]:
+                - /url: /rewards
+            - listitem [ref=e198]:
+              - link "Catering" [ref=e199] [cursor=pointer]:
+                - /url: /Catering
+            - listitem [ref=e200]:
+              - link "Gift Cards" [ref=e201] [cursor=pointer]:
+                - /url: /gift-cards
+        - generic [ref=e203]:
+          - heading "COMPANY" [level=6] [ref=e204]
+          - list [ref=e205]:
+            - listitem [ref=e206]:
+              - link "About Us" [ref=e207] [cursor=pointer]:
+                - /url: /about-us
+            - listitem [ref=e208]:
+              - link "Careers" [ref=e209] [cursor=pointer]:
+                - /url: /careers
+            - listitem [ref=e210]:
+              - link "U.S.Locations" [ref=e211] [cursor=pointer]:
+                - /url: https://locations.pfchangs.com/
+            - listitem [ref=e212]:
+              - link "International Locations" [ref=e213] [cursor=pointer]:
+                - /url: /global/locations
+            - listitem [ref=e214]:
+              - link "Global Opportunities" [ref=e215] [cursor=pointer]:
+                - /url: /global/opportunities
+        - generic [ref=e217]:
+          - heading "USEFUL LINKS" [level=6] [ref=e218]
+          - list [ref=e219]:
+            - listitem [ref=e220]:
+              - link "Media" [ref=e221] [cursor=pointer]:
+                - /url: /media
+            - listitem [ref=e222]:
+              - link "Blog" [ref=e223] [cursor=pointer]:
+                - /url: /blog
+            - listitem [ref=e224]:
+              - link "FAQ" [ref=e225] [cursor=pointer]:
+                - /url: /faq
+            - listitem [ref=e226]:
+              - link "Contact Us" [ref=e227] [cursor=pointer]:
+                - /url: /contact-us
+            - listitem [ref=e228]:
+              - link "Grocery" [ref=e229] [cursor=pointer]:
+                - /url: https://www.pfchangshomemenu.com/
+        - generic [ref=e231]:
+          - heading "ORDER THROUGH THE APP" [level=6] [ref=e232]
+          - generic [ref=e233]:
+            - link "app-store-icon" [ref=e234] [cursor=pointer]:
+              - /url: https://apps.apple.com/us/app/p-f-changs/id1474244475
+              - img "app-store-icon" [ref=e235]
+            - link "google-play-icon" [ref=e236] [cursor=pointer]:
+              - /url: https://play.google.com/store/apps/details?id=com.pfchangs.order
+              - img "google-play-icon" [ref=e237]
+          - list [ref=e239]:
+            - listitem [ref=e240]:
+              - link "Facebook icon" [ref=e241] [cursor=pointer]:
+                - /url: https://www.facebook.com/pfchangs/
+                - img "Facebook icon" [ref=e242]
+            - listitem [ref=e243]:
+              - link "Twitter icon" [ref=e244] [cursor=pointer]:
+                - /url: https://twitter.com/PFChangs
+                - img "Twitter icon" [ref=e245]
+            - listitem [ref=e246]:
+              - link "Instagram icon" [ref=e247] [cursor=pointer]:
+                - /url: https://www.instagram.com/pfchangs/
+                - img "Instagram icon" [ref=e248]
+            - listitem [ref=e249]:
+              - link "Tiktok icon" [ref=e250] [cursor=pointer]:
+                - /url: https://www.tiktok.com/@pfchangs
+                - img "Tiktok icon" [ref=e251]
+      - list [ref=e254]:
+        - listitem [ref=e255]:
+          - link "Terms of Use" [ref=e256] [cursor=pointer]:
+            - /url: /terms-of-use
+        - listitem [ref=e257]:
+          - link "Learn more about Privacy Policy" [ref=e258] [cursor=pointer]:
+            - /url: /privacy
+            - text: Privacy Policy
+        - listitem [ref=e259]:
+          - link "Site Map" [ref=e260] [cursor=pointer]:
+            - /url: /sitemap
+        - listitem [ref=e261]:
+          - link "Your Privacy Choices" [ref=e262] [cursor=pointer]:
+            - /url: "#"
+          - link "Privacy Choice Footer Icon" [ref=e263] [cursor=pointer]:
+            - /url: "#"
+            - img "Privacy Choice Footer Icon" [ref=e264]
+        - listitem [ref=e265]:
+          - link "CA Notice at Collection" [ref=e266] [cursor=pointer]:
+            - /url: /privacy#bookmark44
+        - listitem [ref=e267]: ©2026 P.F.Chang's All rights reserved.
+    - generic [ref=e269]:
+      - link "Menu" [ref=e270] [cursor=pointer]:
+        - /url: /menu
+      - link "Offers" [ref=e271] [cursor=pointer]:
+        - /url: /offers
+  - generic [ref=e272]:
+    - generic [ref=e274]:
+      - text: Tracking technologies notice. We, our service providers and other third parties may use various technologies to monitor and record your interaction with our sites/apps and your personal information for analytics, targeted marketing and other purposes described in our
+      - link "Privacy-Policy-automatic-collection(opens in a new window)" [ref=e275] [cursor=pointer]:
+        - /url: https://www.pfchangs.com/privacy-policy#automatic-collection
+        - text: Privacy Policy
+      - text: . By browsing this site, you agree to our
+      - link "Terms-Banner (opens in a new window)" [ref=e277] [cursor=pointer]:
+        - /url: https://www.pfchangs.com/terms-of-use
+        - text: Terms of Use
+      - text: and our
+      - link "Privacy-Policy-Banner (opens in a new window)" [ref=e279] [cursor=pointer]:
+        - /url: https://www.pfchangs.com/privacy-policy
+        - text: Privacy Policy.
+      - text: You can opt-out of the use of these technologies for targeted marketing
+      - link "Privacy Preferences Pop-up" [ref=e281] [cursor=pointer]:
+        - /url: "#"
+        - text: here.
+    - generic [ref=e282]: X

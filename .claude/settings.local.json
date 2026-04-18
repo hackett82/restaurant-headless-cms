@@ -4,7 +4,21 @@
       "mcp__playwright__browser_resize",
       "mcp__playwright__browser_navigate",
       "mcp__playwright__browser_take_screenshot",
-      "mcp__playwright__browser_evaluate"
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_click",
+      "Bash(npm run *)",
+      "Bash(dotnet test *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(docker compose *)",
+      "Bash(python3 *)",
+      "Bash(node -e ' *)",
+      "Bash(powershell.exe *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet ef *)",
+      "Bash(npx vitest *)"
     ]
   },
   "hooks": {
@@ -14,9 +28,9 @@
         "hooks": [
           {
             "type": "agent",
-            "statusMessage": "Updating README...",
+            "prompt": "A file was just written or edited. The tool input is:\n\n$ARGUMENTS\n\nYour job is to keep the project README files accurate. Follow these steps exactly:\n\n1. Extract `tool_input.file_path` from the JSON above.\n\n2. STOP immediately (do nothing) if the path matches any of these — they must never trigger a README update:\n   - The path contains \"README.md\"\n   - The path contains \"\\\\obj\\\\\" or \"/obj/\"\n   - The path contains \"\\\\bin\\\\\" or \"/bin/\"\n   - The path contains \"\\.claude\\\\\"\n   - The path contains \"\\\\Migrations\\\\\" or \"/Migrations/\"\n   - The path ends with \".designer.cs\" or \"Snapshot.cs\"\n\n3. Determine which README to update:\n   - Path contains \"\\\\backend\\\\\" or \"/backend/\" → target is C:\\Repos\\pfchangs-website\\backend\\README.md\n   - Path contains \"\\\\frontend\\\\\" or \"/frontend/\" → target is C:\\Repos\\pfchangs-website\\frontend\\README.md\n   - Path is directly under C:\\Repos\\pfchangs-website\\ with no further subdirectory (e.g. docker-compose.yml, .github/workflows/*.yml) → target is C:\\Repos\\pfchangs-website\\README.md. If that file does not exist yet, stop — do not create it.\n   - Anything else → STOP, no update needed.\n\n4. Read the changed file and the target README.\n\n5. Update only the section(s) of the README that are directly affected by this change. Rules:\n   - Do NOT rewrite unrelated sections.\n   - Do NOT add a new top-level section unless the change introduces a genuinely new concept not covered anywhere.\n   - Keep additions concise — one to three sentences or a short table row is usually enough.\n   - If the change is a minor edit (whitespace, a string value, config tweak) that does not alter the documented behaviour, STOP — no README update needed.\n   - If the README does not yet have a relevant section for this change, add a brief one in a logical place.",
             "timeout": 120,
-            "prompt": "A file was just written or edited. The tool input is:\n\n$ARGUMENTS\n\nYour job is to keep the project README files accurate. Follow these steps exactly:\n\n1. Extract `tool_input.file_path` from the JSON above.\n\n2. STOP immediately (do nothing) if the path matches any of these — they must never trigger a README update:\n   - The path contains \"README.md\"\n   - The path contains \"\\\\obj\\\\\" or \"/obj/\"\n   - The path contains \"\\\\bin\\\\\" or \"/bin/\"\n   - The path contains \"\\.claude\\\\\"\n   - The path contains \"\\\\Migrations\\\\\" or \"/Migrations/\"\n   - The path ends with \".designer.cs\" or \"Snapshot.cs\"\n\n3. Determine which README to update:\n   - Path contains \"\\\\backend\\\\\" or \"/backend/\" → target is C:\\Repos\\pfchangs-website\\backend\\README.md\n   - Path contains \"\\\\frontend\\\\\" or \"/frontend/\" → target is C:\\Repos\\pfchangs-website\\frontend\\README.md\n   - Path is directly under C:\\Repos\\pfchangs-website\\ with no further subdirectory (e.g. docker-compose.yml, .github/workflows/*.yml) → target is C:\\Repos\\pfchangs-website\\README.md. If that file does not exist yet, stop — do not create it.\n   - Anything else → STOP, no update needed.\n\n4. Read the changed file and the target README.\n\n5. Update only the section(s) of the README that are directly affected by this change. Rules:\n   - Do NOT rewrite unrelated sections.\n   - Do NOT add a new top-level section unless the change introduces a genuinely new concept not covered anywhere.\n   - Keep additions concise — one to three sentences or a short table row is usually enough.\n   - If the change is a minor edit (whitespace, a string value, config tweak) that does not alter the documented behaviour, STOP — no README update needed.\n   - If the README does not yet have a relevant section for this change, add a brief one in a logical place."
+            "statusMessage": "Updating README..."
           }
         ]
       }

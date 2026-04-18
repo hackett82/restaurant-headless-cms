@@ -22,7 +22,7 @@ namespace pfchangs.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("PFChangs.Core.Entities.Page", b =>
+            modelBuilder.Entity("PFChangs.Core.Entities.AuditLogEntry", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,15 +30,45 @@ namespace pfchangs.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("HeroJson")
+                    b.Property<string>("Action")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("HeroHeadline")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Detail")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("HeroSubheading")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PerformedBy")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PerformedAt");
+
+                    b.ToTable("AuditLog");
+                });
+
+            modelBuilder.Entity("PFChangs.Core.Entities.Page", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("HeroCTAPrimaryText")
                         .HasColumnType("nvarchar(max)");
@@ -50,6 +80,16 @@ namespace pfchangs.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HeroCTASecondaryUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroHeadline")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroSubheading")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsPublished")

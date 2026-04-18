@@ -209,6 +209,22 @@ export async function fetchSearch(
 	);
 }
 
+// ─── Audit log ───────────────────────────────────────────────────────────────
+
+export async function createAuditLog(
+	action: string,
+	entityType: string,
+	token: string,
+	entityId?: string,
+	detail?: string
+): Promise<{ id: number }> {
+	return apiFetch<{ id: number }>(
+		'/api/admin/audit',
+		{ method: 'POST', body: JSON.stringify({ action, entityType, entityId, detail }) },
+		token
+	);
+}
+
 // ─── Menu (Olo proxy) ─────────────────────────────────────────────────────────
 
 // Menu data comes from Olo via the .NET API proxy.

@@ -181,3 +181,4 @@ C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extens
 C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
 C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\System.Diagnostics.DiagnosticSource.dll
 C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\appsettings.Example.json
+C:\Repos\pfchangs-website\backend\PFChangs.Api\bin\Debug\net9.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
