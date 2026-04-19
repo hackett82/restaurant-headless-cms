@@ -508,12 +508,17 @@
 	@media (min-width: 992px) {
 		.lto-section {
 			background-color: #ffffff;
+			padding-top: 0;
 		}
 
 		.lto-inner {
 			max-width: 1300px;
-			background-color: var(--pfc-black);
+			background-color: #ffffff;
 			padding: 48px 24px 60px;
+		}
+
+		.lto-section h2 {
+			color: var(--pfc-black);
 		}
 	}
 
