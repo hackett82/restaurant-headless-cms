@@ -21,13 +21,30 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login([FromBody] LoginRequest request)
     {
-        // Stub: accept any well-formed credentials for PoC.
-        // Replace with real user lookup before production.
-        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
-            return BadRequest(ApiResponse<object>.Fail("Email and password are required."));
+        if (string.IsNullOrWhiteSpace(request.Email))
+            return BadRequest(ApiResponse<object>.Fail("Email is required."));
 
-        var token = _jwt.GenerateToken("1", request.Email, "Admin");
-        return Ok(ApiResponse<LoginResponse>.Ok(new LoginResponse(token, request.Email, "Admin")));
+        if (string.IsNullOrWhiteSpace(request.Password))
+            return BadRequest(ApiResponse<object>.Fail("Password is required."));
+
+        // Stub: accepts any well-formed credentials for PoC.
+        // Replace with real user lookup against the Users table before production.
+        const string stubUserId = "1";
+        const string stubName = "Admin User";
+        const string stubRole = "Admin";
+
+        var token = _jwt.GenerateToken(stubUserId, request.Email, stubName, stubRole);
+        var refreshToken = Guid.NewGuid().ToString("N");
+
+        var user = new AuthUserDto(
+            Id: stubUserId,
+            Email: request.Email,
+            Name: stubName,
+            Role: stubRole,
+            PunchhUserId: null,
+            AuthProvider: "Local");
+
+        return Ok(ApiResponse<LocalSessionDto>.Ok(new LocalSessionDto(user, token, refreshToken)));
     }
 
     [HttpPost("forgot-password")]

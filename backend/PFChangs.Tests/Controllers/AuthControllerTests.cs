@@ -17,18 +17,56 @@ public class AuthControllerTests
     public AuthControllerTests() => _sut = new AuthController(_jwt, _email);
 
     [Fact]
-    public void Login_ValidCredentials_Returns200WithToken()
+    public void Login_ValidCredentials_Returns200()
     {
-        _jwt.GenerateToken(Arg.Any<string>(), "admin@pfchangs.com", "Admin")
+        _jwt.GenerateToken(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns("jwt-token-value");
+
+        var result = _sut.Login(new LoginRequest("admin@pfchangs.com", "password123"));
+
+        result.Should().BeOfType<OkObjectResult>();
+    }
+
+    [Fact]
+    public void Login_ValidCredentials_ReturnsFullSessionShape()
+    {
+        _jwt.GenerateToken(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
             .Returns("jwt-token-value");
 
         var result = _sut.Login(new LoginRequest("admin@pfchangs.com", "password123"));
 
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
-        var body = ok.Value.Should().BeOfType<ApiResponse<LoginResponse>>().Subject;
+        var body = ok.Value.Should().BeOfType<ApiResponse<LocalSessionDto>>().Subject;
         body.Success.Should().BeTrue();
         body.Data!.Token.Should().Be("jwt-token-value");
-        body.Data.Email.Should().Be("admin@pfchangs.com");
+        body.Data.User.Email.Should().Be("admin@pfchangs.com");
+        body.Data.RefreshToken.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public void Login_ReturnsTokenWithLocalAuthProvider()
+    {
+        _jwt.GenerateToken(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns("jwt-token-value");
+
+        var result = _sut.Login(new LoginRequest("admin@pfchangs.com", "password123"));
+
+        var ok = result.Should().BeOfType<OkObjectResult>().Subject;
+        var body = ok.Value.Should().BeOfType<ApiResponse<LocalSessionDto>>().Subject;
+        body.Data!.User.AuthProvider.Should().Be("Local");
+    }
+
+    [Fact]
+    public void Login_ReturnsRefreshToken()
+    {
+        _jwt.GenerateToken(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns("jwt-token-value");
+
+        var result = _sut.Login(new LoginRequest("admin@pfchangs.com", "password123"));
+
+        var ok = result.Should().BeOfType<OkObjectResult>().Subject;
+        var body = ok.Value.Should().BeOfType<ApiResponse<LocalSessionDto>>().Subject;
+        body.Data!.RefreshToken.Should().NotBeNullOrEmpty();
     }
 
     [Fact]
@@ -48,17 +86,22 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task ForgotPassword_ValidEmail_SendsEmailAndReturns200()
+    public async Task ForgotPassword_ValidEmail_Returns200()
     {
         var result = await _sut.ForgotPassword(new ForgotPasswordRequest("user@pfchangs.com"));
 
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
         var body = ok.Value.Should().BeOfType<ApiResponse<object>>().Subject;
         body.Success.Should().BeTrue();
-
         await _email.Received(1).SendAsync(
-            "user@pfchangs.com",
-            Arg.Any<string>(),
-            Arg.Any<string>());
+            "user@pfchangs.com", Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task ForgotPassword_EmptyEmail_Returns400()
+    {
+        var result = await _sut.ForgotPassword(new ForgotPasswordRequest(""));
+
+        result.Should().BeOfType<BadRequestObjectResult>();
     }
 }
