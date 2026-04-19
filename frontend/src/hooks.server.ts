@@ -141,18 +141,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 			event.locals.token = accessToken;
 			event.locals.authProvider = isLocalJwt(payload) ? 'Local' : 'Entra';
 
-			// Silent refresh for local auth when token is expiring soon
+			// Silent refresh for local auth when token is expiring soon.
+			// Fire-and-forget — never block the page response waiting for this.
 			if (isLocalJwt(payload) && isTokenExpiringSoon(payload)) {
 				const refreshToken = event.cookies.get(COOKIE_REFRESH_TOKEN) ?? null;
 				if (refreshToken) {
-					try {
-						const session = await rotateRefreshToken(refreshToken);
-						setAccessTokenCookie(event, session.token);
-						setRefreshTokenCookie(event, session.refreshToken);
-						event.locals.token = session.token;
-					} catch {
-						// Silent refresh failed — user stays logged in until expiry
-					}
+					rotateRefreshToken(refreshToken)
+						.then((session) => {
+							setAccessTokenCookie(event, session.token);
+							setRefreshTokenCookie(event, session.refreshToken);
+						})
+						.catch(() => {
+							// Silent refresh failed — user stays logged in until expiry
+						});
 				}
 			}
 		} else if (payload && isTokenExpired(payload) && isLocalJwt(payload)) {

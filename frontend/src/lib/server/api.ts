@@ -13,6 +13,8 @@ import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/a
 
 // ─── Core fetch helper ────────────────────────────────────────────────────────
 
+const API_TIMEOUT_MS = 5000;
+
 async function apiFetch<T>(
 	path: string,
 	options: RequestInit = {},
@@ -30,7 +32,15 @@ async function apiFetch<T>(
 		headers['Authorization'] = `Bearer ${token}`;
 	}
 
-	const response = await fetch(url, { ...options, headers });
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+	let response: Response;
+	try {
+		response = await fetch(url, { ...options, headers, signal: controller.signal });
+	} finally {
+		clearTimeout(timer);
+	}
 
 	// Handle 204 No Content — no body to parse
 	if (response.status === 204) {
