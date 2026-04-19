@@ -104,7 +104,8 @@
 
 <style>
 	header {
-		position: relative;
+		position: sticky;
+		top: 0;
 		z-index: 20;
 		background-color: rgba(0, 0, 0, 0);
 	}
@@ -116,9 +117,6 @@
 		background-color: #000000;
 		width: 100%;
 		height: var(--header-height, 80px);
-		position: fixed;
-		top: 0;
-		left: 0;
 		z-index: 10;
 		box-shadow: rgba(0, 0, 0, 0.2) 0px 3px 20px 0px;
 		padding: 0 24px;
