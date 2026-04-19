@@ -227,10 +227,36 @@
 		flex-shrink: 0;
 	}
 
-	.header-cta :global(.btn) {
+	.header-cta a {
+		font-family: var(--pfc-font-body, 'Avenir Next Condensed', sans-serif);
 		font-size: 14px;
-		padding: 8px 14px;
+		font-weight: 700;
+		padding: 8px 16px;
+		border-radius: 25px;
+		text-decoration: none;
 		white-space: nowrap;
+		display: inline-block;
+	}
+
+	.header-cta :global(.button-outline-white) {
+		color: #ffffff;
+		border: 1.5px solid #ffffff;
+		background: transparent;
+	}
+
+	.header-cta :global(.button-outline-white:hover) {
+		background: rgba(255, 255, 255, 0.15);
+	}
+
+	.header-cta :global(.button-red) {
+		color: #ffffff;
+		background: #a6262f;
+		border: 1.5px solid #a6262f;
+	}
+
+	.header-cta :global(.button-red:hover) {
+		background: #8a1f27;
+		border-color: #8a1f27;
 	}
 
 	.account-icon {
