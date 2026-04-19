@@ -505,6 +505,18 @@
 		margin-bottom: 32px;
 	}
 
+	@media (min-width: 992px) {
+		.lto-section {
+			background-color: #ffffff;
+		}
+
+		.lto-inner {
+			max-width: 1300px;
+			background-color: var(--pfc-black);
+			padding: 48px 24px 60px;
+		}
+	}
+
 	.food-category__list {
 		display: flex;
 		flex-direction: row;
