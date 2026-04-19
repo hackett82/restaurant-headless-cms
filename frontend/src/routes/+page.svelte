@@ -316,7 +316,6 @@
 	   ============================================================ */
 	.slider-container {
 		background-color: var(--pfc-black);
-		padding-top: var(--header-height);
 		width: 100%;
 		max-width: 100%;
 		height: 580px;
