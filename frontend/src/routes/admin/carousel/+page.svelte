@@ -40,6 +40,8 @@
 			}))
 		)
 	);
+
+	let activeTab = $state(0);
 </script>
 
 <PageMeta title="Carousel Slides — Admin" noindex={true} />
@@ -49,35 +51,62 @@
 		<AdminPageHead title="Carousel Slides" />
 		<p class="page-sub">
 			Manage the homepage hero carousel. Up to 8 slides can be configured; only enabled slides
-			appear on the site.
+			appear on the site. Click a tab to edit that slide.
 		</p>
 
+		<!-- ── Tab bar ───────────────────────────────────────────────── -->
+		<div class="tab-bar" role="tablist">
+			{#each data.slides as slideData, i}
+				<button
+					class="tab"
+					class:tab--active={activeTab === i}
+					role="tab"
+					aria-selected={activeTab === i}
+					aria-controls="tab-panel-{i}"
+					onclick={() => (activeTab = i)}
+				>
+					<span
+						class="tab-indicator"
+						class:tab-indicator--on={slides[i].isEnabled}
+						title={slides[i].isEnabled ? 'Enabled' : 'Disabled'}
+					></span>
+					Slide {slideData.slotIndex}
+				</button>
+			{/each}
+		</div>
+
+		<!-- ── Tab panels ────────────────────────────────────────────── -->
 		{#each data.slides as slideData, i}
 			{@const slide = slides[i]}
 			{@const slotIndex = slideData.slotIndex}
 			{@const savedThisSlot = form?.savedSlot === slotIndex && form?.success}
 			{@const errorThisSlot = form?.slotIndex === slotIndex && form?.error}
 
-			<div class="slide-card" class:slide-card--enabled={slide.isEnabled}>
-				<div class="slide-card__header">
-					<div class="slide-card__title-row">
-						<span class="slide-number">Slide {slotIndex}</span>
-						<label class="toggle-label">
-							<input
-								type="checkbox"
-								class="toggle-checkbox"
-								bind:checked={slide.isEnabled}
-								aria-label="Enable slide {slotIndex}"
-							/>
-							<span class="toggle-track">
-								<span class="toggle-thumb"></span>
-							</span>
-							<span class="toggle-text">{slide.isEnabled ? 'Enabled' : 'Disabled'}</span>
-						</label>
+			<div
+				id="tab-panel-{i}"
+				class="tab-panel"
+				class:tab-panel--hidden={activeTab !== i}
+				role="tabpanel"
+			>
+				<div class="panel-header">
+					<div class="panel-header__left">
+						<h2 class="panel-title">Slide {slotIndex}</h2>
+						{#if !slide.isEnabled}
+							<span class="panel-disabled-badge">Hidden from site</span>
+						{/if}
 					</div>
-					{#if !slide.isEnabled}
-						<p class="slide-disabled-note">This slide is hidden from the homepage carousel.</p>
-					{/if}
+					<label class="toggle-label">
+						<input
+							type="checkbox"
+							class="toggle-checkbox"
+							bind:checked={slide.isEnabled}
+							aria-label="Enable slide {slotIndex}"
+						/>
+						<span class="toggle-track">
+							<span class="toggle-thumb"></span>
+						</span>
+						<span class="toggle-text">{slide.isEnabled ? 'Enabled' : 'Disabled'}</span>
+					</label>
 				</div>
 
 				<form
@@ -95,9 +124,12 @@
 					<input type="hidden" name="isEnabled" value={String(slide.isEnabled)} />
 
 					<div class="field-grid">
-						<!-- Hero Headline + Text Placement side by side -->
-						<div class="field field--headline">
-							<label for="headline-{slotIndex}">Hero Headline</label>
+						<!-- Hero Headline (left) + Text Placement dropdown (right) -->
+						<div class="field">
+							<label for="headline-{slotIndex}">
+								Hero Headline
+								<span class="field-hint">Main title displayed on the slide</span>
+							</label>
 							<input
 								id="headline-{slotIndex}"
 								name="heroHeadline"
@@ -108,10 +140,10 @@
 							/>
 						</div>
 
-						<div class="field field--placement">
+						<div class="field">
 							<label for="textPlacement-{slotIndex}">
 								Text Placement
-								<span class="field-hint">Headline &amp; subheading position</span>
+								<span class="field-hint">Headline &amp; subheading position on slide</span>
 							</label>
 							<select
 								id="textPlacement-{slotIndex}"
@@ -163,7 +195,9 @@
 						<div class="field field--full">
 							<label for="buttonPlacement-{slotIndex}">
 								Primary Button Placement
-								<span class="field-hint">Horizontal position of the primary CTA button on the slide</span>
+								<span class="field-hint"
+									>Horizontal position of the primary CTA button on the slide</span
+								>
 							</label>
 							<div class="placement-radio-group">
 								<label class="radio-option">
@@ -199,7 +233,7 @@
 						<div class="field">
 							<label for="secondaryText-{slotIndex}">
 								Secondary Button Text
-								<span class="field-hint">Leave blank to hide the button</span>
+								<span class="field-hint">Leave blank to hide the secondary button</span>
 							</label>
 							<input
 								id="secondaryText-{slotIndex}"
@@ -226,7 +260,7 @@
 						<div class="field field--full">
 							<label for="videoUrl-{slotIndex}">
 								Background Video URL
-								<span class="field-hint">mp4 — takes precedence over image when set</span>
+								<span class="field-hint">mp4 — takes precedence over the image when set</span>
 							</label>
 							<input
 								id="videoUrl-{slotIndex}"
@@ -261,7 +295,7 @@
 						<p class="alert alert--error">{form.error}</p>
 					{/if}
 
-					<div class="slide-card__footer">
+					<div class="form-footer">
 						<button type="submit" class="btn-save" disabled={slide.saving}>
 							{slide.saving ? 'Saving…' : `Save Slide ${slotIndex}`}
 						</button>
@@ -294,50 +328,104 @@
 	.page-sub {
 		font-size: 14px;
 		color: #666;
-		margin: 0 0 32px;
+		margin: 0 0 24px;
 	}
 
-	/* ── Slide card ─────────────────────────────────────────────────── */
-	.slide-card {
-		background: #fff;
-		border: 1px solid #e4e4e7;
-		border-radius: 10px;
-		margin-bottom: 20px;
-		overflow: hidden;
-		opacity: 0.75;
-		transition: opacity 0.15s;
+	/* ── Tab bar ────────────────────────────────────────────────────── */
+	.tab-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+		border-bottom: 2px solid #e4e4e7;
+		margin-bottom: 0;
 	}
 
-	.slide-card--enabled {
-		opacity: 1;
-		border-color: #d1d5db;
-	}
-
-	.slide-card__header {
-		padding: 18px 20px 12px;
-		border-bottom: 1px solid #f0f0f0;
-		background: #fafafa;
-	}
-
-	.slide-card__title-row {
+	.tab {
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: 6px;
+		padding: 10px 16px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #6b7280;
+		background: none;
+		border: none;
+		border-bottom: 2px solid transparent;
+		margin-bottom: -2px;
+		cursor: pointer;
+		transition: color 0.15s, border-color 0.15s;
+		white-space: nowrap;
 	}
 
-	.slide-number {
-		font-size: 15px;
-		font-weight: 700;
+	.tab:hover {
 		color: #111;
 	}
 
-	.slide-disabled-note {
-		font-size: 13px;
-		color: #888;
-		margin: 6px 0 0;
+	.tab--active {
+		color: #a6262f;
+		border-bottom-color: #a6262f;
 	}
 
-	/* ── Toggle switch ─────────────────────────────────────────────── */
+	/* Small dot: green = enabled, grey = disabled */
+	.tab-indicator {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #d1d5db;
+		flex-shrink: 0;
+	}
+
+	.tab-indicator--on {
+		background: #16a34a;
+	}
+
+	/* ── Tab panel ──────────────────────────────────────────────────── */
+	.tab-panel {
+		background: #fff;
+		border: 1px solid #e4e4e7;
+		border-top: none;
+		border-radius: 0 0 10px 10px;
+	}
+
+	.tab-panel--hidden {
+		display: none;
+	}
+
+	/* ── Panel header (title + toggle) ─────────────────────────────── */
+	.panel-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 18px 24px 14px;
+		border-bottom: 1px solid #f0f0f0;
+		background: #fafafa;
+		border-radius: 0;
+	}
+
+	.panel-header__left {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.panel-title {
+		font-size: 15px;
+		font-weight: 700;
+		color: #111;
+		margin: 0;
+	}
+
+	.panel-disabled-badge {
+		font-size: 12px;
+		font-weight: 600;
+		color: #9ca3af;
+		background: #f3f4f6;
+		border: 1px solid #e5e7eb;
+		border-radius: 20px;
+		padding: 2px 10px;
+	}
+
+	/* ── Toggle switch ──────────────────────────────────────────────── */
 	.toggle-label {
 		display: flex;
 		align-items: center;
@@ -389,16 +477,16 @@
 		min-width: 56px;
 	}
 
-	/* ── Form fields ───────────────────────────────────────────────── */
+	/* ── Form ───────────────────────────────────────────────────────── */
 	form {
-		padding: 20px;
+		padding: 24px;
 	}
 
 	.field-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 16px;
-		margin-bottom: 16px;
+		gap: 18px;
+		margin-bottom: 18px;
 	}
 
 	.field {
@@ -409,15 +497,6 @@
 
 	.field--full {
 		grid-column: 1 / -1;
-	}
-
-	/* Headline takes ~2/3, placement dropdown takes ~1/3 */
-	.field--headline {
-		grid-column: span 1;
-	}
-
-	.field--placement {
-		grid-column: span 1;
 	}
 
 	label {
@@ -491,8 +570,8 @@
 		cursor: pointer;
 	}
 
-	/* ── Footer / save button ──────────────────────────────────────── */
-	.slide-card__footer {
+	/* ── Footer / save ──────────────────────────────────────────────── */
+	.form-footer {
 		display: flex;
 		justify-content: flex-end;
 		padding-top: 8px;
@@ -519,7 +598,7 @@
 		cursor: not-allowed;
 	}
 
-	/* ── Alerts ────────────────────────────────────────────────────── */
+	/* ── Alerts ─────────────────────────────────────────────────────── */
 	.alert {
 		font-size: 13px;
 		font-weight: 600;
@@ -543,6 +622,11 @@
 	@media (max-width: 600px) {
 		.field-grid {
 			grid-template-columns: 1fr;
+		}
+
+		.tab {
+			padding: 8px 10px;
+			font-size: 12px;
 		}
 	}
 </style>
