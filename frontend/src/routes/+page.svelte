@@ -328,6 +328,20 @@
 		height: 100%;
 	}
 
+	@media (min-width: 992px) {
+		.slider-container {
+			background-color: #ffffff;
+			height: auto;
+		}
+
+		.carousel {
+			max-width: 1300px;
+			height: 500px;
+			margin: 0 auto;
+			overflow: hidden;
+		}
+	}
+
 	.slides {
 		list-style: none;
 		margin: 0;
