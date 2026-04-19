@@ -1,5 +1,8 @@
 <script lang="ts">
 	import PageMeta from '$lib/components/ui/PageMeta.svelte';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
 </script>
 
 <PageMeta title="Admin Dashboard — P.F. Chang's" noindex={true} />
@@ -38,6 +41,15 @@
 				</div>
 				<a href="/admin/seed-status" class="page-card__link">Open →</a>
 			</li>
+			{#if data.user?.role === 'SuperAdmin'}
+			<li class="page-card">
+				<div class="page-card__info">
+					<span class="page-card__name">Auth Settings</span>
+					<span class="page-card__slug">View active authentication providers — SuperAdmin only</span>
+				</div>
+				<a href="/admin/auth-settings" class="page-card__link">Open →</a>
+			</li>
+			{/if}
 		</ul>
 	</main>
 </div>
