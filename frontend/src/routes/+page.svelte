@@ -64,17 +64,11 @@
 					{#if data.page.heroSubheading}
 						<p>{data.page.heroSubheading}</p>
 					{/if}
+				</div>
+				<div class="slide-cta-above-dots">
 					<a href={heroCTAPrimaryHref} class="hero-banner__button button button--solid-gold">
 						{heroCTAPrimary}
 					</a>
-					{#if data.page.heroCTASecondaryText}
-						<a
-							href={data.page.heroCTASecondaryUrl ?? '#'}
-							class="hero-banner__button button button--solid-red"
-						>
-							{data.page.heroCTASecondaryText}
-						</a>
-					{/if}
 				</div>
 			</li>
 
@@ -431,6 +425,17 @@
 		margin-bottom: 12px;
 		min-width: 220px;
 		text-align: center;
+	}
+
+	.slide-cta-above-dots {
+		position: absolute;
+		bottom: 44px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 10;
+		display: flex;
+		justify-content: center;
+		white-space: nowrap;
 	}
 
 	/* Carousel dots */
