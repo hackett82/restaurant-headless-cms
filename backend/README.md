@@ -26,7 +26,9 @@ Pure domain layer. References FluentValidation only.
 | `Entities/AuditLogEntry.cs` | Admin audit trail — action, entityType, entityId, performedBy, detail, timestamp |
 | `Entities/SearchConfig.cs` | Single-row search configuration — per-category toggles, maxResultsPerCategory, minQueryLength |
 | `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(errors)` factory methods |
-| `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `LoginResponse` records |
+| `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `AuthUserDto`, `LocalSessionDto` records |
+| `DTOs/AuthConfigDto.cs` | `AuthConfigDto`, `EntraConfigDto` — public auth provider config returned by `GET /api/auth/config` |
+| `DTOs/AadCallbackRequest.cs` | `AadCallbackRequest(string Token)` — body for `POST /api/auth/aad-callback` |
 | `DTOs/AuditLogDto.cs` | Audit log read model returned from `GET /api/admin/audit` |
 | `DTOs/SearchResultsDto.cs` | `SearchResultsDto`, `PageSearchResultDto`, `PromotionSearchResultDto`, `LocationSearchResultDto`, `SearchMeta` |
 | `Repositories/IPageRepository` | `GetBySlugAsync`, `UpdateHeroAsync` |
@@ -38,7 +40,8 @@ Pure domain layer. References FluentValidation only.
 | `Services/IEmailService` | `SendAsync(to, subject, htmlBody)` |
 | `Services/IPunchhService` | `GetMemberAsync`, `GetOffersAsync` |
 | `Services/IOloService` | `GetRestaurantsAsync` |
-| `Services/IJwtService` | `GenerateToken(userId, email, role)` |
+| `Services/IJwtService` | `GenerateToken(userId, email, name, role)` — issues HS256 JWT with `iss='pfchangs-local'` |
+| `Services/IAuthConfigService` | `GetConfig()` — reads `Auth:LocalAuthEnabled` and `Auth:Entra:*` from `IConfiguration` |
 | `Services/ISearchService` | `SearchAsync(query)` — returns grouped `SearchResultsDto` |
 | `Validators/UpdatePageRequestValidator` | FluentValidation — URL format, headline max-length |
 | `Validators/LoginRequestValidator` | FluentValidation — email format, password min-length |
@@ -59,7 +62,8 @@ Data access and service implementation layer. References Core only.
 | `Services/NullEmailService.cs` | `IEmailService` no-op — registered when `Email:SmtpHost` is absent |
 | `Services/MockPunchhService.cs` | `IPunchhService` stub — registered when `Punchh:BaseUrl` is absent |
 | `Services/OloService.cs` | `IOloService` stub — caches restaurant list, uses `IHttpClientFactory` |
-| `Services/JwtService.cs` | `IJwtService` — signs HS256 tokens from `Jwt:Secret` config |
+| `Services/JwtService.cs` | `IJwtService` — signs HS256 tokens from `Jwt:Secret` config; sets `iss='pfchangs-local'` |
+| `Services/AuthConfigService.cs` | `IAuthConfigService` — reads `Auth:LocalAuthEnabled` and `Auth:Entra:*`; derives `provider` enum (`Local`/`Entra`/`Both`) |
 | `Services/SearchService.cs` | `ISearchService` — EF Core `Contains()` across Pages and Promotions; respects `SearchConfig` toggles |
 | `Migrations/` | EF-generated migration history |
 
@@ -81,7 +85,7 @@ ASP.NET Core Web API. References Core and Infrastructure.
 | `Program.cs` | DI registration, CORS, Swagger, JWT bearer auth, `MigrationHostedService` |
 | `Controllers/PagesController.cs` | `GET /api/pages/{slug}`, `PUT /api/pages/{slug}` |
 | `Controllers/PromotionsController.cs` | `GET /api/promotions?domain=&active=` |
-| `Controllers/AuthController.cs` | `POST /api/auth/login`, `POST /api/auth/forgot-password` |
+| `Controllers/AuthController.cs` | `GET /api/auth/config` (public), `POST /api/auth/login` (local only, 403 if disabled), `POST /api/auth/aad-callback` (Entra only), `POST /api/auth/forgot-password` |
 | `Controllers/AuditController.cs` | `POST /api/admin/audit` (Admin+), `GET /api/admin/audit` (SuperAdmin) |
 | `Controllers/SearchController.cs` | `GET /api/search?q=` (public), `GET/PUT /api/admin/search-config` (Admin+) |
 
@@ -192,6 +196,86 @@ GET /api/promotions?domain={domain}&active={true|false}
   "meta": null,
   "errors": { "general": ["domain query parameter is required."] }
 }
+```
+
+---
+
+### Auth
+
+```
+GET  /api/auth/config
+POST /api/auth/login
+POST /api/auth/aad-callback
+POST /api/auth/forgot-password
+```
+
+#### GET /api/auth/config
+
+Public — no authentication required. Returns the auth provider configuration so the frontend login page
+can decide which UI elements to render.
+
+**200 OK**
+```json
+{
+  "success": true,
+  "data": {
+    "localAuthEnabled": true,
+    "provider": "Both",
+    "entra": {
+      "clientId": "...",
+      "tenantId": "...",
+      "redirectUri": "http://localhost:5173/auth/callback",
+      "scopes": ["openid", "profile", "email"]
+    }
+  }
+}
+```
+
+`provider` is one of `"Local"`, `"Entra"`, or `"Both"`. `entra` is `null` when Entra is not configured.
+
+#### POST /api/auth/login
+
+Local authentication. Returns HTTP 403 when `Auth:LocalAuthEnabled` is `false` (production).
+
+**Request body**
+```json
+{ "email": "admin@pfchangs.com", "password": "secret" }
+```
+
+**200 OK**
+```json
+{
+  "success": true,
+  "data": {
+    "user": { "id": "1", "email": "admin@pfchangs.com", "name": "Admin", "role": "SuperAdmin", "punchhUserId": null, "authProvider": "Local" },
+    "token": "<jwt>",
+    "refreshToken": "<opaque-token>"
+  }
+}
+```
+
+**403 Forbidden** — when `Auth:LocalAuthEnabled` is `false`
+```json
+{ "success": false, "errors": { "general": ["Local authentication is disabled."] } }
+```
+
+#### POST /api/auth/aad-callback
+
+Entra ID callback. Returns HTTP 503 when `Auth:Entra:TenantId` is not configured.
+
+**Request body**
+```json
+{ "token": "<aad-bearer-token-from-microsoft>" }
+```
+
+Returns the same `LocalSessionDto` shape as `/api/auth/login`, with `user.authProvider = "Entra"`.
+
+#### POST /api/auth/forgot-password
+
+Always returns 200 regardless of whether the email exists (prevents user enumeration).
+
+```json
+{ "success": true, "data": null }
 ```
 
 ---
@@ -373,6 +457,8 @@ cp frontend/.env.example frontend/.env
 
 | Setting | Empty / false | Non-empty / true |
 |---|---|---|
+| `Auth:LocalAuthEnabled` | `POST /api/auth/login` returns 403; local auth services not registered | Email+password login active; JWT bearer registered at startup |
+| `Auth:Entra:TenantId` | `POST /api/auth/aad-callback` returns 503; no Microsoft.Identity.Web registration | Entra ID SSO active; `GET /api/auth/config` returns `entra` block |
 | `Punchh:BaseUrl` | `MockPunchhService` active — fixture data, no certification needed | `PunchhService` active — real loyalty API |
 | `Email:SmtpHost` | `NullEmailService` active — emails silently dropped | `SmtpEmailService` active — real SMTP delivery |
 | `RateLimiting:Disabled` | Rate limits enforced (production default) | All rate limit policies skipped (dev only) |
@@ -413,7 +499,10 @@ Runs all 230 tests across suites. All must pass. CI runs this on every push.
 | `Frontend/SearchPageTests.cs` | 10 | `search/+page.server.ts` (q param, fetchSearch, query passthrough), `search/+page.svelte` (form, no-results state, PageMeta), `SearchResultGroup.svelte` (heading/items props) |
 | `Controllers/PagesControllerTests.cs` | 5 | `GET /api/pages/{slug}` happy path, 404, `PUT` update, all 6 hero fields forwarded |
 | `Controllers/PromotionsControllerTests.cs` | 2 | 200 with DTOs, 400 on empty domain |
-| `Controllers/AuthControllerTests.cs` | 4 | Login 200, login 400 on empty fields, forgot-password calls `IEmailService` |
+| `Controllers/AuthControllerTests.cs` | 13 | `GetConfig` (2), `Login` (5 incl. LocalAuthDisabled → 403), `ForgotPassword` (2), `AadCallback` (3 incl. Entra disabled → 503) |
+| `Services/AuthConfigServiceTests.cs` | 4 | LocalOnly, EntraOnly, Both, Neither (fallback to Local) |
+| `Frontend/AuthLoginPageTests.cs` | 9 | Server/Svelte file existence, `redirectTo` param, `access_token` cookie, `refresh_token` cookie, email input, password input, `PageMeta`, Microsoft button |
+| `Frontend/AuthCallbackPageTests.cs` | 6 | Server/Svelte file existence, `code` param extraction, `redirect(302`, error param, `PageMeta` |
 | `Controllers/AuditControllerTests.cs` | 7 | POST 200 with valid body, 400 on empty action/entityType, performedBy from JWT email, GET paged results, out-of-range pageSize normalised, detail >1000 chars fails |
 | `Controllers/SearchControllerTests.cs` | 8 | Null/empty q → 400, too-short q → 400 with message, valid query → 200, whitespace trimmed, GetConfig returns current config, UpdateConfig saves, invalid maxResults → 400 |
 | `Services/MockPunchhServiceTests.cs` | 4 | Known/unknown member lookup, known/unknown offers |

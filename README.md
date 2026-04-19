@@ -52,7 +52,8 @@ cd frontend && npm install && npm run dev
 | URL | What |
 |---|---|
 | `http://localhost:5173` | Public site |
-| `http://localhost:5173/admin/pages/home` | Admin CMS |
+| `http://localhost:5173/admin/login` | Admin CMS login |
+| `http://localhost:5173/admin` | Admin dashboard (authenticated) |
 | `http://localhost:5000/swagger` | API docs (Swagger UI) |
 | `http://localhost:5000/api/pages/home` | Raw API response |
 
@@ -90,7 +91,7 @@ cd frontend && npm install && npm run dev
 | Ordering | Olo Ordering API via `IOloService` |
 | Loyalty | PAR Punchh via `IPunchhService` |
 | Email | SMTP via `IEmailService` (`NullEmailService` in dev) |
-| Auth | JWT (HS256), stored in httpOnly SvelteKit session cookie |
+| Auth | Dual-auth: local JWT (HS256) for dev, Entra ID SSO for production; stored in httpOnly SvelteKit session cookies |
 | Deployment | Azure App Service (Linux) — API + Frontend as separate App Services |
 | CI/CD | Azure DevOps Pipelines (`azure-pipelines.yml`) |
 | Secrets | Azure Key Vault with Managed Identity |
@@ -112,6 +113,8 @@ Empty string means the stub/no-op is active — safe for local development witho
 
 | Setting | Empty / false | Non-empty / true |
 |---|---|---|
+| `Auth:LocalAuthEnabled` | Local login disabled — production mode; `POST /api/auth/login` returns 403 | Local email+password login active — development/testing |
+| `Auth:Entra:TenantId` | Entra SSO disabled; `POST /api/auth/aad-callback` returns 503 | Entra ID SSO active; frontend shows "Sign in with Microsoft" |
 | `Punchh:BaseUrl` | `MockPunchhService` — returns fixture loyalty data | `PunchhService` — calls real Punchh API |
 | `Email:SmtpHost` | `NullEmailService` — emails silently dropped | `SmtpEmailService` — real SMTP delivery |
 | `RateLimiting:Disabled` | Rate limits enforced (production default) | All rate limit policies skipped (dev only) |

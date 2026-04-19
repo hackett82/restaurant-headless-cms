@@ -104,7 +104,17 @@ src/
     │   ├── +page.svelte            ★ Search results page — grouped by Pages, Promotions, Locations
     │   └── +page.server.ts         SSR load: reads ?q=, calls fetchSearch(), handles short/empty query
     ├── admin/
-    │   ├── +page.svelte            CMS dashboard — links to page editors
+    │   ├── +page.svelte            CMS dashboard — links to page editors, SuperAdmin tools
+    │   ├── login/
+    │   │   ├── +page.svelte        ★ Dual-auth login — local form + Microsoft SSO button
+    │   │   ├── +page.server.ts     load (fetchAuthConfig) + login form action (sets httpOnly cookies)
+    │   │   └── login.svelte.test.ts  Vitest browser component tests (8 tests)
+    │   ├── auth-settings/
+    │   │   ├── +page.svelte        Read-only auth provider status table (SuperAdmin only)
+    │   │   └── +page.server.ts     SuperAdmin guard; fetches authConfig from API
+    │   ├── seed-status/
+    │   │   ├── +page.svelte        Seed data health check + fill missing content (SuperAdmin only)
+    │   │   └── +page.server.ts     GET /api/admin/seed-status + POST fill action
     │   ├── pages/
     │   │   └── home/
     │   │       ├── +page.svelte    Homepage hero editor (6 text inputs)
@@ -112,6 +122,12 @@ src/
     │   └── search/
     │       ├── +page.svelte        ★ Search settings — toggle categories, set limits
     │       └── +page.server.ts     load (GET /api/admin/search-config) + save action (PUT)
+    ├── auth/
+    │   ├── callback/
+    │   │   ├── +page.svelte        Entra redirect target — shows "Completing sign-in…" or error card
+    │   │   └── +page.server.ts     Reads `code` param; calls exchangeAadToken(); sets cookies
+    │   └── logout/
+    │       └── +server.ts          POST handler — clears access_token + refresh_token; redirects to /admin/login
     └── demo/                       Scaffold demo pages (can be deleted)
 ```
 
@@ -270,17 +286,31 @@ Built from `recon/content.md` footer column structure. Contains:
 
 ## CMS Admin (`src/routes/admin/`)
 
-Minimal proof-of-concept. No auth guard in the PoC — add `src/routes/admin/+layout.server.ts` before production.
+All `/admin/*` routes are auth-guarded by `hooks.server.ts`. Unauthenticated requests are
+302-redirected to `/admin/login?redirectTo={path}`. No additional guard is needed in individual
+`+page.server.ts` files except for role-level restrictions (e.g. SuperAdmin-only pages).
 
-| Route | Purpose |
-|---|---|
-| `/admin` | Dashboard — lists editable pages |
-| `/admin/pages/home` | Homepage hero editor — 6 text inputs, saves via PUT /api/pages/home |
+| Route | Role required | Purpose |
+|---|---|---|
+| `/admin/login` | Public | Dual-auth login — local email+password and/or Microsoft SSO |
+| `/admin` | Any authenticated | Dashboard — links to page editors and SuperAdmin tools |
+| `/admin/pages/home` | Any authenticated | Homepage hero editor — 6 text inputs |
+| `/admin/search` | Any authenticated | Search settings — toggle content categories, set limits |
+| `/admin/seed-status` | Any authenticated | Seed data health check — fill missing default content |
+| `/admin/auth-settings` | SuperAdmin | Read-only view of active authentication providers |
+
+### Admin login flow
+
+1. Navigate to `/admin/login` (or any `/admin/*` route — hook redirects automatically)
+2. On the login page, `GET /api/auth/config` determines which login methods are available
+3. **Local auth:** submit email + password → `POST /api/auth/login` → cookies set → redirect to dashboard
+4. **Entra SSO:** click "Sign in with Microsoft" → OAuth redirect → `/auth/callback` → cookies set → redirect to dashboard
 
 ### CMS loop
-1. Edit hero fields at `/admin/pages/home`
-2. Click **Save**
-3. Reload `/` — hero video slide reflects the change immediately
+1. Sign in at `/admin/login`
+2. Edit hero fields at `/admin/pages/home`
+3. Click **Save**
+4. Reload `/` — hero video slide reflects the change immediately
 
 ---
 
@@ -554,10 +584,10 @@ For **local auth** tokens:
 
 ---
 
-## Key Rules (see also `frontend-CLAUDE.md`)
+## Key Rules (see also `frontend/CLAUDE.md`)
 
 - **Never call the API from `.svelte` files** — use `+page.server.ts` only
-- **Never store the JWT in localStorage** — httpOnly cookie only (not yet implemented in PoC)
+- **Never store the JWT in localStorage** — `access_token` and `refresh_token` httpOnly cookies only
 - **No toast store** — use SvelteKit form action return values for feedback
 - **No `adapter-static`** — SSR is required for httpOnly cookies
 - **All admin pages** must have `noindex={true}` on `PageMeta`
