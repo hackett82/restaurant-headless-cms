@@ -35,7 +35,8 @@
       "Bash(tasklist)",
       "Bash(echo \"Verified: $\\(tasklist)",
       "Bash(taskkill /F /IM dotnet.exe /IM node.exe)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(npx svelte-check *)"
     ]
   },
   "hooks": {

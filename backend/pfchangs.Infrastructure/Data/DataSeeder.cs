@@ -12,6 +12,7 @@ public static class DataSeeder
 
         await SeedHomePageAsync(db);
         await SeedPromotionsAsync(db);
+        await SeedCarouselSlidesAsync(db);
     }
 
     private static async Task SeedHomePageAsync(AppDbContext db)
@@ -76,6 +77,58 @@ public static class DataSeeder
                 Domain = "homepage",
                 IsActive = true
             }
+        );
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedCarouselSlidesAsync(AppDbContext db)
+    {
+        if (await db.CarouselSlides.AnyAsync())
+            return;
+
+        db.CarouselSlides.AddRange(
+            new Core.Entities.CarouselSlide
+            {
+                SlotIndex = 1,
+                IsEnabled = true,
+                HeroHeadline = "Flavor in Bloom",
+                HeroSubheading = "Celebrate the season with our limited-time spring menu — fresh, vibrant dishes inspired by cherry blossom season.",
+                PrimaryCTAText = "Make a Reservation",
+                PrimaryCTAUrl = "/reservations",
+                SecondaryCTAText = null,
+                SecondaryCTAUrl = null,
+                BackgroundVideoUrl = "https://www.pfchangs.com/videos/default-source/home/pfc-bloom-web.mp4"
+            },
+            new Core.Entities.CarouselSlide
+            {
+                SlotIndex = 2,
+                IsEnabled = true,
+                HeroHeadline = "Join Us For Wine Wednesday",
+                HeroSubheading = "Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Reserve a table today!",
+                PrimaryCTAText = "Learn More",
+                PrimaryCTAUrl = "/offers/wine-wednesday",
+                SecondaryCTAText = null,
+                SecondaryCTAUrl = null,
+                BackgroundImageUrl = "/images/live/wine-wed-web.jpg"
+            },
+            new Core.Entities.CarouselSlide
+            {
+                SlotIndex = 3,
+                IsEnabled = true,
+                HeroHeadline = "Lunch Specials Starting at $13.99*",
+                HeroSubheading = "Individual portions of our most popular entrees each served with soup or salad, plus your choice of rice.",
+                PrimaryCTAText = "Make a Reservation",
+                PrimaryCTAUrl = "/reservations",
+                SecondaryCTAText = null,
+                SecondaryCTAUrl = null,
+                BackgroundImageUrl = "/images/live/lunch_specials_web.jpg"
+            },
+            new Core.Entities.CarouselSlide { SlotIndex = 4, IsEnabled = false },
+            new Core.Entities.CarouselSlide { SlotIndex = 5, IsEnabled = false },
+            new Core.Entities.CarouselSlide { SlotIndex = 6, IsEnabled = false },
+            new Core.Entities.CarouselSlide { SlotIndex = 7, IsEnabled = false },
+            new Core.Entities.CarouselSlide { SlotIndex = 8, IsEnabled = false }
         );
 
         await db.SaveChangesAsync();

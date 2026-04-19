@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
     public DbSet<SearchConfig> SearchConfig => Set<SearchConfig>();
+    public DbSet<CarouselSlide> CarouselSlides => Set<CarouselSlide>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +46,20 @@ public class AppDbContext : DbContext
             e.HasKey(s => s.Id);
             e.Property(s => s.MaxResultsPerCategory).HasDefaultValue(10);
             e.Property(s => s.MinQueryLength).HasDefaultValue(2);
+        });
+
+        modelBuilder.Entity<CarouselSlide>(e =>
+        {
+            e.HasKey(s => s.Id);
+            e.HasIndex(s => s.SlotIndex).IsUnique();
+            e.Property(s => s.HeroHeadline).HasMaxLength(300);
+            e.Property(s => s.HeroSubheading).HasMaxLength(1000);
+            e.Property(s => s.PrimaryCTAText).HasMaxLength(100);
+            e.Property(s => s.PrimaryCTAUrl).HasMaxLength(500);
+            e.Property(s => s.SecondaryCTAText).HasMaxLength(100);
+            e.Property(s => s.SecondaryCTAUrl).HasMaxLength(500);
+            e.Property(s => s.BackgroundImageUrl).HasMaxLength(1000);
+            e.Property(s => s.BackgroundVideoUrl).HasMaxLength(1000);
         });
     }
 }

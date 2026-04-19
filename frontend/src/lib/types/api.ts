@@ -116,6 +116,21 @@ export interface PromotionSearchResultDto {
 	domain: string;
 }
 
+export interface CarouselSlideDto {
+	id: number;
+	slotIndex: number;
+	isEnabled: boolean;
+	heroHeadline: string | null;
+	heroSubheading: string | null;
+	primaryCTAText: string | null;
+	primaryCTAUrl: string | null;
+	secondaryCTAText: string | null;
+	secondaryCTAUrl: string | null;
+	backgroundImageUrl: string | null;
+	backgroundVideoUrl: string | null;
+	updatedAt: string;
+}
+
 export interface SeedCategoryStatus {
 	category: string;
 	status: 'seeded' | 'empty' | 'locked';

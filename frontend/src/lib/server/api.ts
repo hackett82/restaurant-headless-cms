@@ -6,7 +6,8 @@ import type {
 	LocationDto,
 	RewardsTierDto,
 	SearchResultsDto,
-	SeedStatusDto
+	SeedStatusDto,
+	CarouselSlideDto
 } from '$lib/types/api';
 import { ApiError } from '$lib/types/api';
 import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
@@ -271,6 +272,38 @@ export async function fetchMenu(
 		? `/api/menu?restaurantId=${encodeURIComponent(restaurantId)}`
 		: '/api/menu';
 	return apiFetch<unknown>(path, {}, token);
+}
+
+// ─── Carousel slides ──────────────────────────────────────────────────────────
+
+export async function fetchCarouselSlides(token?: string | null): Promise<CarouselSlideDto[]> {
+	return apiFetch<CarouselSlideDto[]>('/api/carousel', {}, token);
+}
+
+export async function fetchEnabledCarouselSlides(): Promise<CarouselSlideDto[]> {
+	return apiFetch<CarouselSlideDto[]>('/api/carousel/enabled');
+}
+
+export async function updateCarouselSlide(
+	slotIndex: number,
+	data: {
+		isEnabled: boolean;
+		heroHeadline: string | null;
+		heroSubheading: string | null;
+		primaryCTAText: string | null;
+		primaryCTAUrl: string | null;
+		secondaryCTAText: string | null;
+		secondaryCTAUrl: string | null;
+		backgroundImageUrl: string | null;
+		backgroundVideoUrl: string | null;
+	},
+	token: string
+): Promise<CarouselSlideDto> {
+	return apiFetch<CarouselSlideDto>(
+		`/api/carousel/${slotIndex}`,
+		{ method: 'PUT', body: JSON.stringify(data) },
+		token
+	);
 }
 
 // ─── Seed validation ──────────────────────────────────────────────────────────

@@ -21,6 +21,13 @@
 				</div>
 				<a href="/admin/pages/home" class="page-card__link">Edit →</a>
 			</li>
+			<li class="page-card">
+				<div class="page-card__info">
+					<span class="page-card__name">Carousel Slides</span>
+					<span class="page-card__slug">Manage the 8 homepage hero carousel slides</span>
+				</div>
+				<a href="/admin/carousel" class="page-card__link">Edit →</a>
+			</li>
 		</ul>
 
 		<h2 class="section-heading">Tools</h2>

@@ -5,9 +5,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	// Hero fields driven from CMS (video slide overlay)
-	const heroCTAPrimary = $derived(data.page.heroCTAPrimaryText ?? 'Make a Reservation');
-	const heroCTAPrimaryHref = $derived(data.page.heroCTAPrimaryUrl ?? '/reservations');
+	const slides = $derived(data.carouselSlides);
 
 	const dishes = [
 		{ name: 'Miso Lobster Dumplings', img: '/images/live/miso-lobster-dumpling-new.jpg' },
@@ -40,85 +38,60 @@
 />
 
 <!-- ============================================================
-     HERO CAROUSEL (pure-CSS radio carousel)
+     HERO CAROUSEL (pure-CSS radio carousel — up to 8 slides)
      ============================================================ -->
 <section class="container slider-container">
 	<div class="carousel" id="main-carousel">
 		<ul class="slides">
-			<input type="radio" name="radio-buttons" id="img-1" checked />
-			<li class="slide-container">
-				<div class="slide-image slide-video">
-					<video
-						src="https://www.pfchangs.com/videos/default-source/home/pfc-bloom-web.mp4"
-						autoplay
-						loop
-						muted
-						playsinline
-						aria-hidden="true"
-					></video>
-				</div>
-				<div class="slide-text slide-video-text">
-					{#if data.page.heroHeadline}
-						<h1>{data.page.heroHeadline}</h1>
-					{/if}
-					{#if data.page.heroSubheading}
-						<p>{data.page.heroSubheading}</p>
-					{/if}
-				</div>
-				<div class="slide-cta-above-dots">
-					<a href={heroCTAPrimaryHref} class="hero-banner__button button button--solid-gold">
-						{heroCTAPrimary}
-					</a>
-				</div>
-			</li>
-
-			<input type="radio" name="radio-buttons" id="img-2" />
-			<li class="slide-container">
-				<div class="slide-image">
-					<img
-						src="/images/live/wine-wed-web.jpg"
-						alt="Wine Wednesday at P.F. Chang's"
-						class="hero-bg-img"
-					/>
-				</div>
-				<div class="slide-text wine-wed-text">
-					<h1 class="text-uppercase desktop-only">Join Us For <br />Wine Wednesday</h1>
-					<p>
-						Every Wednesday*, enjoy half-price bottles of wine and champagne all day long. Reserve a
-						table today!
-					</p>
-					<a href="/offers/wine-wednesday" class="hero-banner__button button button--solid-gold">
-						Learn More
-					</a>
-				</div>
-			</li>
-
-			<input type="radio" name="radio-buttons" id="img-3" />
-			<li class="slide-container">
-				<div class="slide-image">
-					<img
-						src="/images/live/lunch_specials_web.jpg"
-						alt="Lunch Specials at P.F. Chang's"
-						class="hero-bg-img"
-					/>
-				</div>
-				<div class="slide-text">
-					<h1 class="text-uppercase desktop-only">Lunch Specials<br />Starting at $13.99*</h1>
-					<p>
-						Individual portions of our most popular entrees each served with soup or salad, plus your
-						choice of rice and the option to upgrade to noodles.
-					</p>
-					<a href="/reservations" class="hero-banner__button button button--solid-red">
-						MAKE A RESERVATION
-					</a>
-					<small>*Available at select locations. Prices may vary.</small>
-				</div>
-			</li>
+			{#each slides as slide, i}
+				{@const idx = i + 1}
+				<input type="radio" name="radio-buttons" id="img-{idx}" checked={i === 0} />
+				<li class="slide-container">
+					<div class="slide-image" class:slide-video={!!slide.backgroundVideoUrl}>
+						{#if slide.backgroundVideoUrl}
+							<video
+								src={slide.backgroundVideoUrl}
+								autoplay
+								loop
+								muted
+								playsinline
+								aria-hidden="true"
+							></video>
+						{:else if slide.backgroundImageUrl}
+							<img
+								src={slide.backgroundImageUrl}
+								alt={slide.heroHeadline ?? ''}
+								class="hero-bg-img"
+							/>
+						{/if}
+					</div>
+					<div class="slide-text">
+						{#if slide.heroHeadline}<h1>{slide.heroHeadline}</h1>{/if}
+						{#if slide.heroSubheading}<p>{slide.heroSubheading}</p>{/if}
+						{#if slide.primaryCTAText}
+							<a
+								href={slide.primaryCTAUrl ?? '#'}
+								class="hero-banner__button button button--solid-gold"
+							>
+								{slide.primaryCTAText}
+							</a>
+						{/if}
+						{#if slide.secondaryCTAText}
+							<a
+								href={slide.secondaryCTAUrl ?? '#'}
+								class="hero-banner__button button button--solid-red"
+							>
+								{slide.secondaryCTAText}
+							</a>
+						{/if}
+					</div>
+				</li>
+			{/each}
 
 			<div class="carousel-dots">
-				<label for="img-1" class="carousel-dot"><span></span></label>
-				<label for="img-2" class="carousel-dot"><span></span></label>
-				<label for="img-3" class="carousel-dot"><span></span></label>
+				{#each slides as _, i}
+					<label for="img-{i + 1}" class="carousel-dot"><span></span></label>
+				{/each}
 			</div>
 		</ul>
 	</div>
@@ -359,16 +332,15 @@
 		overflow: hidden;
 	}
 
-	/* Show the active slide via :checked ~ nth-child */
-	#img-1:checked ~ .slide-container:nth-child(2) {
-		display: block;
-	}
-	#img-2:checked ~ .slide-container:nth-child(4) {
-		display: block;
-	}
-	#img-3:checked ~ .slide-container:nth-child(6) {
-		display: block;
-	}
+	/* Show the active slide via :checked ~ nth-child (supports up to 8 slides) */
+	#img-1:checked ~ .slide-container:nth-child(2)  { display: block; }
+	#img-2:checked ~ .slide-container:nth-child(4)  { display: block; }
+	#img-3:checked ~ .slide-container:nth-child(6)  { display: block; }
+	#img-4:checked ~ .slide-container:nth-child(8)  { display: block; }
+	#img-5:checked ~ .slide-container:nth-child(10) { display: block; }
+	#img-6:checked ~ .slide-container:nth-child(12) { display: block; }
+	#img-7:checked ~ .slide-container:nth-child(14) { display: block; }
+	#img-8:checked ~ .slide-container:nth-child(16) { display: block; }
 
 	.slide-image {
 		position: absolute;
@@ -414,28 +386,11 @@
 		margin-bottom: 20px;
 	}
 
-	.slide-text small {
-		color: rgba(255, 255, 255, 0.75);
-		font-size: 13px;
-		margin-top: 8px;
-	}
-
 	.hero-banner__button {
 		align-self: flex-start;
 		margin-bottom: 12px;
 		min-width: 220px;
 		text-align: center;
-	}
-
-	.slide-cta-above-dots {
-		position: absolute;
-		bottom: 44px;
-		left: 50%;
-		transform: translateX(-50%);
-		z-index: 10;
-		display: flex;
-		justify-content: center;
-		white-space: nowrap;
 	}
 
 	/* Carousel dots */
@@ -463,10 +418,15 @@
 		display: none;
 	}
 
-	/* Active dot */
+	/* Active dot (supports up to 8 slides) */
 	#img-1:checked ~ .carousel-dots label[for='img-1'],
 	#img-2:checked ~ .carousel-dots label[for='img-2'],
-	#img-3:checked ~ .carousel-dots label[for='img-3'] {
+	#img-3:checked ~ .carousel-dots label[for='img-3'],
+	#img-4:checked ~ .carousel-dots label[for='img-4'],
+	#img-5:checked ~ .carousel-dots label[for='img-5'],
+	#img-6:checked ~ .carousel-dots label[for='img-6'],
+	#img-7:checked ~ .carousel-dots label[for='img-7'],
+	#img-8:checked ~ .carousel-dots label[for='img-8'] {
 		background-color: var(--pfc-white);
 	}
 
