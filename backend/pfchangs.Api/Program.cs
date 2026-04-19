@@ -13,12 +13,37 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Paste your JWT token here. Obtain it from POST /api/auth/login."
+    });
+    c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -34,6 +59,7 @@ builder.Services.AddScoped<ISearchConfigRepository, SearchConfigRepository>();
 
 // Services
 builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IAuthConfigService, AuthConfigService>();
 
 builder.Services.AddScoped<IEmailService, NullEmailService>();
 builder.Services.AddScoped<IPunchhService, MockPunchhService>();
@@ -46,9 +72,17 @@ builder.Services.AddScoped<ISeedValidationService, SeedValidationService>();
 
 builder.Services.AddHostedService<MigrationHostedService>();
 
-// JWT bearer authentication
+// ── Dual-auth registration (per backend/CLAUDE.md) ────────────────────────────
+// Local auth: opt-in for development/testing. Default off — never on in prod.
+// Entra ID:   activated by presence of Auth:Entra:TenantId config value.
+// Both can be active simultaneously in staging/UAT environments.
+
+var localAuthEnabled = builder.Configuration.GetValue<bool>("Auth:LocalAuthEnabled");
+var entraTenantId = builder.Configuration["Auth:Entra:TenantId"];
+var entraEnabled = !string.IsNullOrEmpty(entraTenantId);
 var jwtSecret = builder.Configuration["Jwt:Secret"];
-if (!string.IsNullOrEmpty(jwtSecret))
+
+if (localAuthEnabled && !string.IsNullOrEmpty(jwtSecret))
 {
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options =>
@@ -57,18 +91,26 @@ if (!string.IsNullOrEmpty(jwtSecret))
             {
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-                ValidateIssuer = false,
+                ValidIssuer = "pfchangs-local",
+                ValidateIssuer = true,
                 ValidateAudience = false,
                 ClockSkew = TimeSpan.FromMinutes(1)
             };
         });
-    builder.Services.AddAuthorization();
+}
+else if (entraEnabled)
+{
+    // Entra-only: Microsoft.Identity.Web registration goes here when credentials
+    // are available. Stub — full implementation requires Auth:Entra:* secrets.
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer();
 }
 else
 {
     builder.Services.AddAuthentication();
-    builder.Services.AddAuthorization();
 }
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
