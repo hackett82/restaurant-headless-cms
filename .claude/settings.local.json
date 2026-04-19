@@ -27,7 +27,15 @@
       "PowerShell(Get-WmiObject *)",
       "Bash(git commit *)",
       "Bash(taskkill /F /IM dotnet.exe)",
-      "Bash(taskkill /F /IM node.exe)"
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(curl -s http://localhost:5000/swagger/index.html)",
+      "Bash(curl -s http://localhost:5000/api/admin/seed/status)",
+      "Bash(curl -s http://localhost:5173/admin)",
+      "Bash(taskkill /F /PID 37560)",
+      "Bash(tasklist)",
+      "Bash(echo \"Verified: $\\(tasklist)",
+      "Bash(taskkill /F /IM dotnet.exe /IM node.exe)",
+      "Bash(git push *)"
     ]
   },
   "hooks": {
