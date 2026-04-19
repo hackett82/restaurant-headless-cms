@@ -10,7 +10,7 @@
 
 <div class="admin-shell">
 	<main class="admin-main">
-		<AdminPageHead title="Dashboard" />
+		<AdminPageHead title="Dashboard" back={false} />
 		<p class="page-sub">Select a page to edit.</p>
 
 		<ul class="page-list">
