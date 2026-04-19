@@ -7,6 +7,11 @@
 
 	const slides = $derived(data.carouselSlides);
 
+	let ltoListEl: HTMLElement | null = $state(null);
+	const LTO_SCROLL = 290; // card width (270) + gap (20)
+	function ltoScrollPrev() { ltoListEl?.scrollBy({ left: -LTO_SCROLL, behavior: 'smooth' }); }
+	function ltoScrollNext() { ltoListEl?.scrollBy({ left:  LTO_SCROLL, behavior: 'smooth' }); }
+
 	const dishes = [
 		{ name: 'Miso Lobster Dumplings', img: '/images/live/miso-lobster-dumpling-new.jpg' },
 		{ name: 'Butternut Squash Dumplings', img: '/images/live/butternut-squash-dumpling.jpg' },
@@ -73,27 +78,24 @@
 					>
 						{#if slide.heroHeadline}<h1>{slide.heroHeadline}</h1>{/if}
 						{#if slide.heroSubheading}<p>{slide.heroSubheading}</p>{/if}
-						{#if slide.primaryCTAText}
-							<a
-								href={slide.primaryCTAUrl ?? '#'}
-								class="hero-banner__button button button--solid-gold"
+						{#if slide.primaryCTAText || slide.secondaryCTAText}
+							<div
+								class="slide-btn-group"
 								class:slide-btn--left={slide.buttonPlacement === 'Left'}
 								class:slide-btn--center={slide.buttonPlacement === 'Center' || !slide.buttonPlacement}
 								class:slide-btn--right={slide.buttonPlacement === 'Right'}
 							>
-								{slide.primaryCTAText}
-							</a>
-						{/if}
-						{#if slide.secondaryCTAText}
-							<a
-								href={slide.secondaryCTAUrl ?? '#'}
-								class="hero-banner__button button button--solid-red"
-								class:slide-btn--left={slide.buttonPlacement === 'Left'}
-								class:slide-btn--center={slide.buttonPlacement === 'Center' || !slide.buttonPlacement}
-								class:slide-btn--right={slide.buttonPlacement === 'Right'}
-							>
-								{slide.secondaryCTAText}
-							</a>
+								{#if slide.primaryCTAText}
+									<a href={slide.primaryCTAUrl ?? '#'} class="hero-banner__button button button--solid-gold">
+										{slide.primaryCTAText}
+									</a>
+								{/if}
+								{#if slide.secondaryCTAText}
+									<a href={slide.secondaryCTAUrl ?? '#'} class="hero-banner__button button button--solid-red">
+										{slide.secondaryCTAText}
+									</a>
+								{/if}
+							</div>
 						{/if}
 					</div>
 				</li>
@@ -113,23 +115,31 @@
      ============================================================ -->
 <section class="lto-section">
 	<div class="lto-inner">
-		<h2>Flavor in Bloom Menu</h2>
-		<ul class="food-category__list">
-			{#each dishes as dish}
-				<li class="food-category__item">
-					<div class="food-items__item">
-						<div class="food-item-img">
-							<img src={dish.img} alt={dish.name} loading="lazy" />
+		<div class="lto-header">
+			<h2>Flavor in Bloom Menu</h2>
+			<div class="lto-header-rule"></div>
+			<p class="lto-subhead">Celebrate the season with P.F. Chang's, a limited-time menu inspired by cherry blossom season<br />Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.</p>
+		</div>
+		<div class="lto-scroll-wrapper">
+			<button class="lto-arrow lto-arrow--prev" onclick={ltoScrollPrev} aria-label="Scroll left">&#8249;</button>
+			<ul class="food-category__list" bind:this={ltoListEl}>
+				{#each dishes as dish}
+					<li class="food-category__item">
+						<div class="food-items__item">
+							<div class="food-item-img">
+								<img src={dish.img} alt={dish.name} loading="lazy" />
+							</div>
+							<h3 class="food-items__title">{dish.name}</h3>
+							<div class="food-items__footer">
+								<a href="https://order.pfchangs.com/" class="btn button button-red footer-btn">Order Now</a>
+								<a href="/menu" class="see-details">See Details</a>
+							</div>
 						</div>
-						<h3 class="food-items__title">{dish.name}</h3>
-						<div class="food-items__footer">
-							<a href="https://order.pfchangs.com/" class="btn button button-red">Order Now</a>
-							<a href="/menu" class="see-details">See Details</a>
-						</div>
-					</div>
-				</li>
-			{/each}
-		</ul>
+					</li>
+				{/each}
+			</ul>
+			<button class="lto-arrow lto-arrow--next" onclick={ltoScrollNext} aria-label="Scroll right">&#8250;</button>
+		</div>
 	</div>
 </section>
 
@@ -399,7 +409,15 @@
 		background: linear-gradient(to left, rgba(0, 0, 0, 0.6) 40%, transparent 80%);
 	}
 
-	/* Button placement */
+	/* Button group — pushed to bottom, placement controls horizontal alignment */
+	.slide-btn-group {
+		margin-top: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding-bottom: 28px;
+	}
+
 	.slide-btn--left  { align-self: flex-start; }
 	.slide-btn--center { align-self: center; }
 	.slide-btn--right  { align-self: flex-end; }
@@ -423,8 +441,6 @@
 	}
 
 	.hero-banner__button {
-		align-self: flex-start;
-		margin-bottom: 12px;
 		min-width: 220px;
 		text-align: center;
 	}
@@ -495,10 +511,37 @@
 		padding: 0 24px;
 	}
 
+	.lto-header {
+		max-width: 1140px;
+		min-height: 142px;
+	}
+
 	.lto-section h2 {
-		text-align: center;
+		font-family: 'Avenir Next Condensed', 'Avenir Next', 'Avenir', 'Nunito Sans', sans-serif;
+		font-size: 36px;
+		text-align: left;
 		color: var(--pfc-white);
-		margin-bottom: 32px;
+		margin-bottom: 0;
+		text-transform: uppercase;
+	}
+
+	.lto-header-rule {
+		width: 100%;
+		height: 3px;
+		background-color: var(--pfc-red);
+		margin-top: 0;
+		margin-bottom: 16px;
+	}
+
+	.lto-subhead {
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--pfc-white);
+		margin-bottom: 16px;
+		margin-top: 0;
+		padding: 0 24px;
+		border: 0;
+		text-align: center;
 	}
 
 	@media (min-width: 992px) {
@@ -516,6 +559,38 @@
 		.lto-section h2 {
 			color: var(--pfc-black);
 		}
+
+		.lto-subhead {
+			color: #444;
+		}
+	}
+
+	/* Arrow scroll wrapper */
+	.lto-scroll-wrapper {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.lto-arrow {
+		flex: 0 0 auto;
+		background: transparent;
+		border: none;
+		color: var(--pfc-white);
+		font-size: 48px;
+		line-height: 1;
+		cursor: pointer;
+		padding: 0 4px;
+		opacity: 0.85;
+		transition: opacity 0.15s;
+		user-select: none;
+	}
+
+	.lto-arrow:hover { opacity: 1; }
+
+	@media (min-width: 992px) {
+		.lto-arrow { color: #333; }
 	}
 
 	.food-category__list {
@@ -525,14 +600,20 @@
 		gap: 20px;
 		list-style: none;
 		margin: 0;
-		padding: 0 0 16px;
+		padding: 0;
 		-webkit-overflow-scrolling: touch;
-		scrollbar-width: thin;
-		scrollbar-color: var(--pfc-red) transparent;
+		/* hide scrollbar in all browsers */
+		scrollbar-width: none;
 	}
+
+	.food-category__list::-webkit-scrollbar { display: none; }
 
 	.food-category__item {
 		flex: 0 0 220px;
+	}
+
+	@media (min-width: 992px) {
+		.food-category__item { flex: 0 0 270px; }
 	}
 
 	.food-items__item {
@@ -541,13 +622,21 @@
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
 	}
 
 	.food-item-img {
 		width: 100%;
 		aspect-ratio: 3 / 2;
 		overflow: hidden;
+	}
+
+	@media (min-width: 992px) {
+		.food-item-img {
+			width: 270px;
+			height: 180px;
+			aspect-ratio: unset;
+			flex-shrink: 0;
+		}
 	}
 
 	.food-item-img img {
@@ -559,37 +648,45 @@
 
 	.food-items__title {
 		font-family: var(--pfc-font-heading);
-		font-size: 18px;
+		font-size: 13px;
 		font-weight: 700;
 		color: var(--pfc-white);
 		text-transform: uppercase;
-		padding: 12px 12px 8px;
+		padding: 0 10px;
 		margin: 0;
-		flex: 1;
+		height: 35px;
+		display: flex;
+		align-items: center;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
 	.food-items__footer {
 		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 0 12px 16px;
+		flex-direction: row;
 		align-items: center;
+		justify-content: space-between;
+		height: 51px;
+		padding: 0 12px;
+		border-top: 1px solid #2a2a2a;
 	}
 
-	.food-items__footer .btn {
-		width: 100%;
-		font-size: 14px;
-		padding: 8px 16px;
-		text-align: center;
+	.footer-btn {
+		font-size: 12px;
+		padding: 6px 12px;
+		border-radius: 20px;
+		white-space: nowrap;
 	}
 
 	.see-details {
 		font-family: var(--pfc-font-body);
-		font-size: 14px;
+		font-size: 13px;
 		font-weight: 700;
 		color: var(--pfc-white);
 		text-decoration: underline;
 		text-underline-offset: 3px;
+		white-space: nowrap;
 	}
 
 	.see-details:hover {

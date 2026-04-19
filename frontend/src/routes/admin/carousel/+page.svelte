@@ -116,7 +116,7 @@
 						slide.saving = true;
 						return async ({ update }) => {
 							slide.saving = false;
-							await update();
+							await update({ reset: false });
 						};
 					}}
 				>
