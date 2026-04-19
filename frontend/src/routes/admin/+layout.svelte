@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { LayoutData } from './$types';
-	import '../../../app.css';
+	import type { Snippet } from 'svelte';
 
-	let { data, children }: { data: LayoutData; children: import('svelte').Snippet } = $props();
+	let { children }: { children: Snippet } = $props();
 </script>
 
 {@render children()}
