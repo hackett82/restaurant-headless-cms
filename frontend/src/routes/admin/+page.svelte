@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageMeta from '$lib/components/ui/PageMeta.svelte';
+	import AdminPageHead from '$lib/components/admin/AdminPageHead.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -8,18 +9,8 @@
 <PageMeta title="Admin Dashboard — P.F. Chang's" noindex={true} />
 
 <div class="admin-shell">
-	<header class="admin-header">
-		<span class="admin-title">P.F. Chang's CMS</span>
-		<nav class="admin-nav">
-			<a href="http://localhost:5173" target="_blank" rel="noopener" class="nav-link">View Site ↗</a>
-			<form method="POST" action="/auth/logout" style="margin:0">
-				<button type="submit" class="btn-logout">Sign Out</button>
-			</form>
-		</nav>
-	</header>
-
 	<main class="admin-main">
-		<h1 class="page-heading">Dashboard</h1>
+		<AdminPageHead title="Dashboard" />
 		<p class="page-sub">Select a page to edit.</p>
 
 		<ul class="page-list">
@@ -66,41 +57,6 @@
 		min-height: 100vh;
 	}
 
-	.admin-header {
-		display: flex;
-		align-items: center;
-		background: #111;
-		color: #fff;
-		padding: 0 24px;
-		height: 56px;
-	}
-
-	.admin-title {
-		font-size: 15px;
-		font-weight: 600;
-		flex: 1;
-	}
-
-	.admin-nav { display: flex; align-items: center; gap: 1rem; }
-
-	.nav-link {
-		font-size: 13px;
-		color: #aaa;
-		text-decoration: none;
-	}
-	.nav-link:hover { color: #fff; }
-
-	.btn-logout {
-		font-size: 13px;
-		color: #aaa;
-		background: none;
-		border: 1px solid #444;
-		border-radius: 4px;
-		padding: 4px 10px;
-		cursor: pointer;
-	}
-	.btn-logout:hover { color: #fff; border-color: #aaa; }
-
 	.admin-main {
 		max-width: 760px;
 		margin: 0 auto;
@@ -108,11 +64,7 @@
 		box-sizing: border-box;
 	}
 
-	.page-heading {
-		font-size: 24px;
-		font-weight: 700;
-		margin: 0 0 6px;
-	}
+
 
 	.page-sub {
 		font-size: 14px;

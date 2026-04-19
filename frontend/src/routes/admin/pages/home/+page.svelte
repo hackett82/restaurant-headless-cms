@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import PageMeta from '$lib/components/ui/PageMeta.svelte';
+	import AdminPageHead from '$lib/components/admin/AdminPageHead.svelte';
 	import type { PageData } from './+page.server';
 
 	interface Props {
@@ -23,16 +24,8 @@
 <PageMeta title="Edit Home Page — P.F. Chang's Admin" noindex={true} />
 
 <div class="admin-shell">
-	<header class="admin-header">
-		<a href="/admin" class="back-link">&larr; Dashboard</a>
-		<span class="admin-title">CMS — Home Page</span>
-		<a href="http://localhost:5173" target="_blank" rel="noopener" class="view-site-link">
-			View Homepage ↗
-		</a>
-	</header>
-
 	<main class="admin-main">
-		<h1 class="page-heading">Hero Editor</h1>
+		<AdminPageHead title="Hero Editor" />
 		<p class="page-sub">
 			These fields control the text overlay on the hero video slide. Changes go live immediately
 			after saving.
@@ -136,44 +129,6 @@
 
 	.admin-shell {
 		min-height: 100vh;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.admin-header {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		background: #111;
-		color: #fff;
-		padding: 0 24px;
-		height: 56px;
-	}
-
-	.back-link {
-		font-size: 14px;
-		color: #aaa;
-		text-decoration: none;
-	}
-
-	.back-link:hover {
-		color: #fff;
-	}
-
-	.admin-title {
-		font-size: 15px;
-		font-weight: 600;
-		flex: 1;
-	}
-
-	.view-site-link {
-		font-size: 13px;
-		color: #aaa;
-		text-decoration: none;
-	}
-
-	.view-site-link:hover {
-		color: #fff;
 	}
 
 	.admin-main {
@@ -184,11 +139,6 @@
 		box-sizing: border-box;
 	}
 
-	.page-heading {
-		font-size: 24px;
-		font-weight: 700;
-		margin: 0 0 6px;
-	}
 
 	.page-sub {
 		font-size: 14px;

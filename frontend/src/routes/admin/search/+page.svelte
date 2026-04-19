@@ -2,6 +2,7 @@
 
 <script lang="ts">
   import PageMeta from '$lib/components/ui/PageMeta.svelte';
+  import AdminPageHead from '$lib/components/admin/AdminPageHead.svelte';
   import type { PageData, ActionData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -10,16 +11,8 @@
 <PageMeta title="Search Settings — Admin" noindex={true} />
 
 <div class="admin-shell">
-  <header class="admin-header">
-    <span class="admin-title">P.F. Chang's CMS</span>
-    <nav class="admin-nav">
-      <a href="/admin">← Dashboard</a>
-      <a href="/search" target="_blank" rel="noopener">View Search ↗</a>
-    </nav>
-  </header>
-
   <main class="admin-main">
-    <h1 class="page-heading">Search Settings</h1>
+    <AdminPageHead title="Search Settings" />
     <p class="page-sub">Control which content types appear in site search results.</p>
 
     {#if form?.saved}
@@ -128,21 +121,6 @@
 
   .admin-shell { min-height: 100vh; }
 
-  .admin-header {
-    display: flex;
-    align-items: center;
-    background: #111;
-    color: #fff;
-    padding: 0 24px;
-    height: 56px;
-    gap: 1.5rem;
-  }
-
-  .admin-title { font-size: 15px; font-weight: 600; flex: 1; }
-
-  .admin-nav { display: flex; gap: 1rem; }
-  .admin-nav a { font-size: 13px; color: #aaa; text-decoration: none; }
-  .admin-nav a:hover { color: #fff; }
 
   .admin-main {
     max-width: 680px;
@@ -150,7 +128,6 @@
     padding: 40px 24px;
   }
 
-  .page-heading { font-size: 24px; font-weight: 700; margin: 0 0 6px; }
   .page-sub { font-size: 14px; color: #666; margin: 0 0 28px; }
 
   .alert {
