@@ -7,9 +7,12 @@
 <div class="admin-shell">
 	<header class="admin-header">
 		<span class="admin-title">P.F. Chang's CMS</span>
-		<a href="http://localhost:5173" target="_blank" rel="noopener" class="view-site-link">
-			View Site ↗
-		</a>
+		<nav class="admin-nav">
+			<a href="http://localhost:5173" target="_blank" rel="noopener" class="nav-link">View Site ↗</a>
+			<form method="POST" action="/auth/logout" style="margin:0">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</nav>
 	</header>
 
 	<main class="admin-main">
@@ -66,15 +69,25 @@
 		flex: 1;
 	}
 
-	.view-site-link {
+	.admin-nav { display: flex; align-items: center; gap: 1rem; }
+
+	.nav-link {
 		font-size: 13px;
 		color: #aaa;
 		text-decoration: none;
 	}
+	.nav-link:hover { color: #fff; }
 
-	.view-site-link:hover {
-		color: #fff;
+	.btn-logout {
+		font-size: 13px;
+		color: #aaa;
+		background: none;
+		border: 1px solid #444;
+		border-radius: 4px;
+		padding: 4px 10px;
+		cursor: pointer;
 	}
+	.btn-logout:hover { color: #fff; border-color: #aaa; }
 
 	.admin-main {
 		max-width: 760px;

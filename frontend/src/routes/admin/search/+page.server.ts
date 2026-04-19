@@ -17,7 +17,7 @@ interface PageData {
 
 export const load: PageServerLoad = async ({ locals, fetch }): Promise<PageData> => {
 	const token = locals.token;
-	if (!token) redirect(302, '/auth/login');
+	if (!token) redirect(302, '/admin/login');
 
 	const res = await fetch('http://localhost:5000/api/admin/search-config', {
 		headers: { Authorization: `Bearer ${token}` }
