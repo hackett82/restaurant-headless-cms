@@ -128,6 +128,8 @@ export interface CarouselSlideDto {
 	secondaryCTAUrl: string | null;
 	backgroundImageUrl: string | null;
 	backgroundVideoUrl: string | null;
+	textPlacement: 'TopLeft' | 'TopCenter' | 'TopRight';
+	buttonPlacement: 'Left' | 'Center' | 'Right';
 	updatedAt: string;
 }
 

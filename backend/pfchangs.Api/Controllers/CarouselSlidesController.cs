@@ -37,6 +37,11 @@ public class CarouselSlidesController : ControllerBase
         if (slotIndex < 1 || slotIndex > 8)
             return BadRequest(ApiResponse<object>.Fail("SlotIndex must be between 1 and 8."));
 
+        var validTextPlacements = new[] { "TopLeft", "TopCenter", "TopRight" };
+        var validButtonPlacements = new[] { "Left", "Center", "Right" };
+        var textPlacement = validTextPlacements.Contains(body.TextPlacement) ? body.TextPlacement : "TopCenter";
+        var buttonPlacement = validButtonPlacements.Contains(body.ButtonPlacement) ? body.ButtonPlacement : "Center";
+
         var fields = new Core.Repositories.UpdateCarouselSlideRequest(
             body.IsEnabled,
             body.HeroHeadline,
@@ -46,7 +51,9 @@ public class CarouselSlidesController : ControllerBase
             body.SecondaryCTAText,
             body.SecondaryCTAUrl,
             body.BackgroundImageUrl,
-            body.BackgroundVideoUrl
+            body.BackgroundVideoUrl,
+            textPlacement,
+            buttonPlacement
         );
 
         var slide = await _slides.UpdateAsync(slotIndex, fields);
@@ -62,6 +69,7 @@ public class CarouselSlidesController : ControllerBase
         s.PrimaryCTAText, s.PrimaryCTAUrl,
         s.SecondaryCTAText, s.SecondaryCTAUrl,
         s.BackgroundImageUrl, s.BackgroundVideoUrl,
+        s.TextPlacement, s.ButtonPlacement,
         s.UpdatedAt
     );
 }
@@ -78,6 +86,8 @@ public record CarouselSlideDto(
     string? SecondaryCTAUrl,
     string? BackgroundImageUrl,
     string? BackgroundVideoUrl,
+    string TextPlacement,
+    string ButtonPlacement,
     DateTime UpdatedAt
 );
 
@@ -90,5 +100,7 @@ public record UpdateCarouselSlideRequest(
     string? SecondaryCTAText,
     string? SecondaryCTAUrl,
     string? BackgroundImageUrl,
-    string? BackgroundVideoUrl
+    string? BackgroundVideoUrl,
+    string TextPlacement,
+    string ButtonPlacement
 );

@@ -35,6 +35,8 @@ public class CarouselSlideRepository : ICarouselSlideRepository
         slide.SecondaryCTAUrl = fields.SecondaryCTAUrl;
         slide.BackgroundImageUrl = fields.BackgroundImageUrl;
         slide.BackgroundVideoUrl = fields.BackgroundVideoUrl;
+        slide.TextPlacement = fields.TextPlacement;
+        slide.ButtonPlacement = fields.ButtonPlacement;
         slide.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();

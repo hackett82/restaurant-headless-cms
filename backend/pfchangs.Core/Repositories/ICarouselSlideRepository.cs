@@ -11,7 +11,9 @@ public record UpdateCarouselSlideRequest(
     string? SecondaryCTAText,
     string? SecondaryCTAUrl,
     string? BackgroundImageUrl,
-    string? BackgroundVideoUrl
+    string? BackgroundVideoUrl,
+    string TextPlacement,
+    string ButtonPlacement
 );
 
 public interface ICarouselSlideRepository

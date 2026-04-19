@@ -60,6 +60,8 @@ public class AppDbContext : DbContext
             e.Property(s => s.SecondaryCTAUrl).HasMaxLength(500);
             e.Property(s => s.BackgroundImageUrl).HasMaxLength(1000);
             e.Property(s => s.BackgroundVideoUrl).HasMaxLength(1000);
+            e.Property(s => s.TextPlacement).HasMaxLength(20).HasDefaultValue("TopCenter");
+            e.Property(s => s.ButtonPlacement).HasMaxLength(20).HasDefaultValue("Center");
         });
     }
 }

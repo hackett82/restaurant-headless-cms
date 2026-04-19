@@ -11,8 +11,10 @@
 		isEnabled: boolean;
 		heroHeadline: string;
 		heroSubheading: string;
+		textPlacement: string;
 		primaryCTAText: string;
 		primaryCTAUrl: string;
+		buttonPlacement: string;
 		secondaryCTAText: string;
 		secondaryCTAUrl: string;
 		backgroundImageUrl: string;
@@ -26,8 +28,10 @@
 				isEnabled: s.isEnabled,
 				heroHeadline: s.heroHeadline ?? '',
 				heroSubheading: s.heroSubheading ?? '',
+				textPlacement: s.textPlacement ?? 'TopCenter',
 				primaryCTAText: s.primaryCTAText ?? '',
 				primaryCTAUrl: s.primaryCTAUrl ?? '',
+				buttonPlacement: s.buttonPlacement ?? 'Center',
 				secondaryCTAText: s.secondaryCTAText ?? '',
 				secondaryCTAUrl: s.secondaryCTAUrl ?? '',
 				backgroundImageUrl: s.backgroundImageUrl ?? '',
@@ -91,7 +95,8 @@
 					<input type="hidden" name="isEnabled" value={String(slide.isEnabled)} />
 
 					<div class="field-grid">
-						<div class="field field--full">
+						<!-- Hero Headline + Text Placement side by side -->
+						<div class="field field--headline">
 							<label for="headline-{slotIndex}">Hero Headline</label>
 							<input
 								id="headline-{slotIndex}"
@@ -101,6 +106,22 @@
 								placeholder="e.g. Flavor in Bloom"
 								maxlength="300"
 							/>
+						</div>
+
+						<div class="field field--placement">
+							<label for="textPlacement-{slotIndex}">
+								Text Placement
+								<span class="field-hint">Headline &amp; subheading position</span>
+							</label>
+							<select
+								id="textPlacement-{slotIndex}"
+								name="textPlacement"
+								bind:value={slide.textPlacement}
+							>
+								<option value="TopLeft">Top Left</option>
+								<option value="TopCenter">Top Center</option>
+								<option value="TopRight">Top Right</option>
+							</select>
 						</div>
 
 						<div class="field field--full">
@@ -137,6 +158,42 @@
 								placeholder="e.g. /reservations"
 								maxlength="500"
 							/>
+						</div>
+
+						<div class="field field--full">
+							<label for="buttonPlacement-{slotIndex}">
+								Primary Button Placement
+								<span class="field-hint">Horizontal position of the primary CTA button on the slide</span>
+							</label>
+							<div class="placement-radio-group">
+								<label class="radio-option">
+									<input
+										type="radio"
+										name="buttonPlacement"
+										value="Left"
+										bind:group={slide.buttonPlacement}
+									/>
+									<span>Left</span>
+								</label>
+								<label class="radio-option">
+									<input
+										type="radio"
+										name="buttonPlacement"
+										value="Center"
+										bind:group={slide.buttonPlacement}
+									/>
+									<span>Center</span>
+								</label>
+								<label class="radio-option">
+									<input
+										type="radio"
+										name="buttonPlacement"
+										value="Right"
+										bind:group={slide.buttonPlacement}
+									/>
+									<span>Right</span>
+								</label>
+							</div>
 						</div>
 
 						<div class="field">
@@ -354,6 +411,15 @@
 		grid-column: 1 / -1;
 	}
 
+	/* Headline takes ~2/3, placement dropdown takes ~1/3 */
+	.field--headline {
+		grid-column: span 1;
+	}
+
+	.field--placement {
+		grid-column: span 1;
+	}
+
 	label {
 		font-size: 13px;
 		font-weight: 600;
@@ -384,6 +450,45 @@
 	input[type='text']:focus,
 	textarea:focus {
 		border-color: #a6262f;
+	}
+
+	select {
+		font-size: 14px;
+		padding: 8px 10px;
+		border: 1px solid #d1d5db;
+		border-radius: 6px;
+		outline: none;
+		background: #fff;
+		font-family: inherit;
+		cursor: pointer;
+		transition: border-color 0.15s;
+	}
+
+	select:focus {
+		border-color: #a6262f;
+	}
+
+	.placement-radio-group {
+		display: flex;
+		gap: 24px;
+		padding: 8px 0;
+	}
+
+	.radio-option {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 14px;
+		font-weight: 500;
+		color: #374151;
+		cursor: pointer;
+	}
+
+	.radio-option input[type='radio'] {
+		accent-color: #a6262f;
+		width: 16px;
+		height: 16px;
+		cursor: pointer;
 	}
 
 	/* ── Footer / save button ──────────────────────────────────────── */

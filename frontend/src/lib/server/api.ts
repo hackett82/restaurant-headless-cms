@@ -296,6 +296,8 @@ export async function updateCarouselSlide(
 		secondaryCTAUrl: string | null;
 		backgroundImageUrl: string | null;
 		backgroundVideoUrl: string | null;
+		textPlacement: string;
+		buttonPlacement: string;
 	},
 	token: string
 ): Promise<CarouselSlideDto> {

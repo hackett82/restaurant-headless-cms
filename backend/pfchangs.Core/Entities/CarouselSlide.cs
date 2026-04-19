@@ -25,5 +25,11 @@ public class CarouselSlide
     /// <summary>Full URL or absolute path to a background video (mp4). Takes precedence over BackgroundImageUrl.</summary>
     public string? BackgroundVideoUrl { get; set; }
 
+    /// <summary>Controls where the headline/subheading block is anchored. Values: TopLeft, TopCenter, TopRight. Default: TopCenter.</summary>
+    public string TextPlacement { get; set; } = "TopCenter";
+
+    /// <summary>Controls horizontal alignment of the primary CTA button. Values: Left, Center, Right. Default: Center.</summary>
+    public string ButtonPlacement { get; set; } = "Center";
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

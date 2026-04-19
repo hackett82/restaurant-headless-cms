@@ -65,13 +65,21 @@
 							/>
 						{/if}
 					</div>
-					<div class="slide-text">
+					<div
+						class="slide-text"
+						class:slide-text--top-left={slide.textPlacement === 'TopLeft'}
+						class:slide-text--top-center={slide.textPlacement === 'TopCenter' || !slide.textPlacement}
+						class:slide-text--top-right={slide.textPlacement === 'TopRight'}
+					>
 						{#if slide.heroHeadline}<h1>{slide.heroHeadline}</h1>{/if}
 						{#if slide.heroSubheading}<p>{slide.heroSubheading}</p>{/if}
 						{#if slide.primaryCTAText}
 							<a
 								href={slide.primaryCTAUrl ?? '#'}
 								class="hero-banner__button button button--solid-gold"
+								class:slide-btn--left={slide.buttonPlacement === 'Left'}
+								class:slide-btn--center={slide.buttonPlacement === 'Center' || !slide.buttonPlacement}
+								class:slide-btn--right={slide.buttonPlacement === 'Right'}
 							>
 								{slide.primaryCTAText}
 							</a>
@@ -80,6 +88,9 @@
 							<a
 								href={slide.secondaryCTAUrl ?? '#'}
 								class="hero-banner__button button button--solid-red"
+								class:slide-btn--left={slide.buttonPlacement === 'Left'}
+								class:slide-btn--center={slide.buttonPlacement === 'Center' || !slide.buttonPlacement}
+								class:slide-btn--right={slide.buttonPlacement === 'Right'}
 							>
 								{slide.secondaryCTAText}
 							</a>
@@ -356,17 +367,42 @@
 		object-fit: cover;
 	}
 
-	/* Text overlay */
+	/* Text overlay — base */
 	.slide-text {
 		position: absolute;
 		inset: 0;
 		z-index: 9;
-		padding: 60px 30px;
+		padding: 48px 48px 64px;
 		display: flex;
 		flex-direction: column;
-		justify-content: flex-end;
-		background: linear-gradient(to right, rgba(0, 0, 0, 0.55) 40%, transparent 80%);
 	}
+
+	/* Text placement variants */
+	.slide-text--top-left {
+		justify-content: flex-start;
+		align-items: flex-start;
+		text-align: left;
+		background: linear-gradient(to right, rgba(0, 0, 0, 0.6) 40%, transparent 80%);
+	}
+
+	.slide-text--top-center {
+		justify-content: flex-start;
+		align-items: center;
+		text-align: center;
+		background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 100%);
+	}
+
+	.slide-text--top-right {
+		justify-content: flex-start;
+		align-items: flex-end;
+		text-align: right;
+		background: linear-gradient(to left, rgba(0, 0, 0, 0.6) 40%, transparent 80%);
+	}
+
+	/* Button placement */
+	.slide-btn--left  { align-self: flex-start; }
+	.slide-btn--center { align-self: center; }
+	.slide-btn--right  { align-self: flex-end; }
 
 	.slide-text h1 {
 		font-size: 50px;
@@ -374,7 +410,7 @@
 		line-height: 60px;
 		color: var(--pfc-white);
 		margin-bottom: 12px;
-		max-width: 600px;
+		max-width: 700px;
 	}
 
 	.slide-text p {
@@ -382,7 +418,7 @@
 		font-weight: 500;
 		line-height: 27px;
 		color: var(--pfc-white);
-		max-width: 600px;
+		max-width: 700px;
 		margin-bottom: 20px;
 	}
 

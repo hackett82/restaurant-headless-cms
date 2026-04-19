@@ -30,6 +30,8 @@ export const actions: Actions = {
 		const secondaryCTAUrl = (formData.get('secondaryCTAUrl') as string | null) || null;
 		const backgroundImageUrl = (formData.get('backgroundImageUrl') as string | null) || null;
 		const backgroundVideoUrl = (formData.get('backgroundVideoUrl') as string | null) || null;
+		const textPlacement = (formData.get('textPlacement') as string | null) || 'TopCenter';
+		const buttonPlacement = (formData.get('buttonPlacement') as string | null) || 'Center';
 
 		try {
 			await updateCarouselSlide(
@@ -43,7 +45,9 @@ export const actions: Actions = {
 					secondaryCTAText,
 					secondaryCTAUrl,
 					backgroundImageUrl,
-					backgroundVideoUrl
+					backgroundVideoUrl,
+					textPlacement,
+					buttonPlacement
 				},
 				locals.token ?? ''
 			);
