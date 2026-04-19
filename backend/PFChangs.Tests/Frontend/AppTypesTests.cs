@@ -206,4 +206,75 @@ public class AppTypesTests
             because: "Local auth uses refresh token rotation — renamed from refreshToken " +
                      "to make clear it only applies to local auth path");
     }
+
+    // ─── CarouselSlideDto ─────────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiTypes_DefinesCarouselSlideDto()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("interface CarouselSlideDto",
+            because: "CarouselSlideDto must be defined to type carousel API responses");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_HasCoreFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("slotIndex:")
+            .And.Contain("isEnabled:")
+            .And.Contain("heroHeadline:")
+            .And.Contain("heroSubheading:",
+                because: "CarouselSlideDto must include all core slide fields");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_HasCtaFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("primaryCTAText:")
+            .And.Contain("primaryCTAUrl:")
+            .And.Contain("secondaryCTAText:")
+            .And.Contain("secondaryCTAUrl:",
+                because: "both primary and secondary CTA button fields must be present");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_HasBackgroundFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("backgroundImageUrl:")
+            .And.Contain("backgroundVideoUrl:",
+                because: "slides support both image and video backgrounds — both fields required");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_HasTextAndButtonPlacement()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("textPlacement:")
+            .And.Contain("buttonPlacement:",
+                because: "placement fields drive how text/buttons are positioned on the slide");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_TextPlacement_IsUnionType()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("'TopLeft'")
+            .And.Contain("'TopCenter'")
+            .And.Contain("'TopRight'",
+                because: "textPlacement must be a string union, not a plain string, " +
+                         "to prevent invalid values reaching the homepage renderer");
+    }
+
+    [Fact]
+    public void ApiTypes_CarouselSlideDto_ButtonPlacement_IsUnionType()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("'Left'")
+            .And.Contain("'Center'")
+            .And.Contain("'Right'",
+                because: "buttonPlacement must be a string union to prevent invalid class bindings");
+    }
 }

@@ -213,6 +213,52 @@ public class ApiClientTests
         _content.Should().Contain("export async function fetchMenu");
     }
 
+    // ── Carousel slides ───────────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiClient_ExportsFetchCarouselSlides()
+    {
+        _content.Should().Contain("export async function fetchCarouselSlides",
+            because: "admin carousel page calls fetchCarouselSlides to load all 8 slots");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsFetchEnabledCarouselSlides()
+    {
+        _content.Should().Contain("export async function fetchEnabledCarouselSlides",
+            because: "homepage server calls fetchEnabledCarouselSlides to get only visible slides");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsUpdateCarouselSlide()
+    {
+        _content.Should().Contain("export async function updateCarouselSlide",
+            because: "admin saveSlide action calls updateCarouselSlide to persist changes");
+    }
+
+    [Fact]
+    public void ApiClient_UpdateCarouselSlide_UsesPUT()
+    {
+        _content.Should().Contain("updateCarouselSlide")
+            .And.Contain("method: 'PUT'",
+                because: "updating a slide slot must use PUT to match CarouselSlidesController.Update");
+    }
+
+    [Fact]
+    public void ApiClient_FetchEnabledCarouselSlides_CallsEnabledEndpoint()
+    {
+        _content.Should().Contain("/api/carousel/enabled",
+            because: "homepage only needs enabled slides — the /enabled endpoint filters server-side");
+    }
+
+    [Fact]
+    public void ApiClient_UpdateCarouselSlide_IncludesPlacementFields()
+    {
+        _content.Should().Contain("textPlacement")
+            .And.Contain("buttonPlacement",
+                because: "both placement fields must be forwarded in the PUT body");
+    }
+
     // ── Safety checks ─────────────────────────────────────────────────────────
 
     [Fact]
