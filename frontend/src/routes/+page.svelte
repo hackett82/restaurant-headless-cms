@@ -6,31 +6,13 @@
 	let { data }: { data: PageData } = $props();
 
 	const slides = $derived(data.carouselSlides);
+	const ltoSection = $derived(data.ltoSection);
+	const ltoItems = $derived(data.ltoItems);
 
 	let ltoListEl: HTMLElement | null = $state(null);
 	const LTO_SCROLL = 290; // card width (270) + gap (20)
 	function ltoScrollPrev() { ltoListEl?.scrollBy({ left: -LTO_SCROLL, behavior: 'smooth' }); }
 	function ltoScrollNext() { ltoListEl?.scrollBy({ left:  LTO_SCROLL, behavior: 'smooth' }); }
-
-	const dishes = [
-		{ name: 'Miso Lobster Dumplings', img: '/images/live/miso-lobster-dumpling-new.jpg' },
-		{ name: 'Butternut Squash Dumplings', img: '/images/live/butternut-squash-dumpling.jpg' },
-		{ name: 'Mandarin Crunch Salad', img: '/images/live/mandarincrunchsalad.jpg' },
-		{ name: 'Firecracker Shrimp', img: '/images/live/firecracker_shrimp_1200x800.jpg' },
-		{
-			name: 'Miso Glazed Salmon',
-			img: '/images/live/misoglazedsalmon-1200x800213e2546-2aaf-40c0-a743-d6611637abf5.jpg'
-		},
-		{ name: 'Chicken With Broccoli', img: '/images/live/chicken_w_broccoli_1200x800.jpg' },
-		{
-			name: 'Banana Spring Rolls',
-			img: '/images/live/banana-spring-rolls9a697d9f-ddc7-4685-ba6c-9d6e3678109c.jpg'
-		},
-		{
-			name: 'New York-Style Cheesecake',
-			img: '/images/live/new-york-style-cheesecake34eab6d6-30a8-4153-b273-1cc4fbdea528.jpg'
-		}
-	];
 
 </script>
 
@@ -116,23 +98,29 @@
 <section class="lto-section">
 	<div class="lto-inner">
 		<div class="lto-header">
-			<h2>Flavor in Bloom Menu</h2>
+			<h2>{ltoSection.title}</h2>
 			<div class="lto-header-rule"></div>
-			<p class="lto-subhead">Celebrate the season with P.F. Chang's, a limited-time menu inspired by cherry blossom season<br />Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.</p>
+			<p class="lto-subhead">{ltoSection.subheadLine1}<br />{ltoSection.subheadLine2}</p>
 		</div>
 		<div class="lto-scroll-wrapper">
 			<button class="lto-arrow lto-arrow--prev" onclick={ltoScrollPrev} aria-label="Scroll left">&#8249;</button>
 			<ul class="food-category__list" bind:this={ltoListEl}>
-				{#each dishes as dish}
+				{#each ltoItems as item}
 					<li class="food-category__item">
 						<div class="food-items__item">
 							<div class="food-item-img">
-								<img src={dish.img} alt={dish.name} loading="lazy" />
+								<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
 							</div>
-							<h3 class="food-items__title">{dish.name}</h3>
+							<h3 class="food-items__title">{item.name}</h3>
 							<div class="food-items__footer">
-								<a href="https://order.pfchangs.com/" class="btn button button-red footer-btn">Order Now</a>
-								<a href="/menu" class="see-details">See Details</a>
+								<a href={item.orderNowUrl ?? 'https://order.pfchangs.com/'} class="footer-btn footer-btn--order">
+									<img src="/images/ui/rice-bowl.png" alt="" class="footer-btn-icon" />
+									Order Now
+								</a>
+								<a href={item.seeDetailsUrl ?? '/menu'} class="footer-btn footer-btn--details">
+									<img src="/images/ui/info.png" alt="" class="footer-btn-icon" />
+									See Details
+								</a>
 							</div>
 						</div>
 					</li>
@@ -501,7 +489,7 @@
 	   LTO SECTION — Flavor in Bloom
 	   ============================================================ */
 	.lto-section {
-		background-color: var(--pfc-black);
+		background-color: #ffffff;
 		padding: 48px 0 60px;
 	}
 
@@ -520,7 +508,7 @@
 		font-family: 'Avenir Next Condensed', 'Avenir Next', 'Avenir', 'Nunito Sans', sans-serif;
 		font-size: 36px;
 		text-align: left;
-		color: var(--pfc-white);
+		color: var(--pfc-black);
 		margin-bottom: 0;
 		text-transform: uppercase;
 	}
@@ -536,7 +524,7 @@
 	.lto-subhead {
 		font-size: 15px;
 		line-height: 1.5;
-		color: var(--pfc-white);
+		color: #444;
 		margin-bottom: 16px;
 		margin-top: 0;
 		padding: 0 24px;
@@ -546,22 +534,12 @@
 
 	@media (min-width: 992px) {
 		.lto-section {
-			background-color: #ffffff;
 			padding-top: 0;
 		}
 
 		.lto-inner {
 			max-width: 1300px;
-			background-color: #ffffff;
 			padding: 48px 24px 60px;
-		}
-
-		.lto-section h2 {
-			color: var(--pfc-black);
-		}
-
-		.lto-subhead {
-			color: #444;
 		}
 	}
 
@@ -577,21 +555,17 @@
 		flex: 0 0 auto;
 		background: transparent;
 		border: none;
-		color: var(--pfc-white);
+		color: #333;
 		font-size: 48px;
 		line-height: 1;
 		cursor: pointer;
 		padding: 0 4px;
-		opacity: 0.85;
+		opacity: 0.7;
 		transition: opacity 0.15s;
 		user-select: none;
 	}
 
 	.lto-arrow:hover { opacity: 1; }
-
-	@media (min-width: 992px) {
-		.lto-arrow { color: #333; }
-	}
 
 	.food-category__list {
 		display: flex;
@@ -617,7 +591,8 @@
 	}
 
 	.food-items__item {
-		background-color: #1a1a1a;
+		background-color: #ffffff;
+		border: 1px solid #e0e0e0;
 		border-radius: 4px;
 		overflow: hidden;
 		display: flex;
@@ -650,7 +625,7 @@
 		font-family: var(--pfc-font-heading);
 		font-size: 13px;
 		font-weight: 700;
-		color: var(--pfc-white);
+		color: var(--pfc-black);
 		text-transform: uppercase;
 		padding: 0 10px;
 		margin: 0;
@@ -669,28 +644,52 @@
 		justify-content: space-between;
 		height: 51px;
 		padding: 0 12px;
-		border-top: 1px solid #2a2a2a;
+		border-top: 1px solid #e0e0e0;
+		gap: 4px;
 	}
 
 	.footer-btn {
-		font-size: 12px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		width: 138px;
+		height: 38px;
 		padding: 6px 12px;
-		border-radius: 20px;
-		white-space: nowrap;
-	}
-
-	.see-details {
+		border: 1px solid #d0d0d0;
+		border-radius: 0;
 		font-family: var(--pfc-font-body);
 		font-size: 13px;
 		font-weight: 700;
-		color: var(--pfc-white);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+		text-align: center;
+		text-decoration: none;
 		white-space: nowrap;
+		box-sizing: border-box;
+		color: var(--pfc-black);
 	}
 
-	.see-details:hover {
+	.footer-btn-icon {
+		width: 18px;
+		height: 18px;
+		object-fit: contain;
+		flex-shrink: 0;
+	}
+
+	.footer-btn--order {
+		background-color: rgb(238, 238, 238);
+	}
+
+	.footer-btn--order:hover {
+		background-color: #d5d5d5;
+	}
+
+	.footer-btn--details {
+		background-color: #ffffff;
+	}
+
+	.footer-btn--details:hover {
 		color: var(--pfc-red);
+		border-color: var(--pfc-red);
 	}
 
 	/* ============================================================

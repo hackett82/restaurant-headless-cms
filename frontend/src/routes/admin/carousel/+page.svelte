@@ -44,11 +44,11 @@
 	let activeTab = $state(0);
 </script>
 
-<PageMeta title="Carousel Slides — Admin" noindex={true} />
+<PageMeta title="Home - Carousel Slides — Admin" noindex={true} />
 
 <div class="admin-shell">
 	<main class="admin-main">
-		<AdminPageHead title="Carousel Slides" />
+		<AdminPageHead title="Home - Carousel Slides" />
 		<p class="page-sub">
 			Manage the homepage hero carousel. Up to 8 slides can be configured; only enabled slides
 			appear on the site. Click a tab to edit that slide.

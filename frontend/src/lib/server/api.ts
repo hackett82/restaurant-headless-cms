@@ -7,7 +7,9 @@ import type {
 	RewardsTierDto,
 	SearchResultsDto,
 	SeedStatusDto,
-	CarouselSlideDto
+	CarouselSlideDto,
+	LtoSectionDto,
+	LtoItemDto
 } from '$lib/types/api';
 import { ApiError } from '$lib/types/api';
 import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
@@ -306,6 +308,35 @@ export async function updateCarouselSlide(
 		{ method: 'PUT', body: JSON.stringify(data) },
 		token
 	);
+}
+
+// ─── LTO section ─────────────────────────────────────────────────────────────
+
+export async function fetchLtoSection(token?: string): Promise<LtoSectionDto> {
+	return apiFetch<LtoSectionDto>('/api/lto/section', {}, token);
+}
+
+export async function updateLtoSection(
+	data: { title: string; subheadLine1: string; subheadLine2: string },
+	token: string
+): Promise<LtoSectionDto> {
+	return apiFetch<LtoSectionDto>('/api/lto/section', { method: 'PUT', body: JSON.stringify(data) }, token);
+}
+
+export async function fetchLtoItems(token: string): Promise<LtoItemDto[]> {
+	return apiFetch<LtoItemDto[]>('/api/lto/items', {}, token);
+}
+
+export async function fetchEnabledLtoItems(): Promise<LtoItemDto[]> {
+	return apiFetch<LtoItemDto[]>('/api/lto/items/enabled');
+}
+
+export async function updateLtoItem(
+	id: number,
+	data: { isEnabled: boolean; name: string | null; imageUrl: string | null; orderNowUrl: string | null; seeDetailsUrl: string | null },
+	token: string
+): Promise<LtoItemDto> {
+	return apiFetch<LtoItemDto>(`/api/lto/items/${id}`, { method: 'PUT', body: JSON.stringify(data) }, token);
 }
 
 // ─── Seed validation ──────────────────────────────────────────────────────────

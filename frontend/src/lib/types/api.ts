@@ -133,6 +133,25 @@ export interface CarouselSlideDto {
 	updatedAt: string;
 }
 
+export interface LtoSectionDto {
+	id: number;
+	title: string;
+	subheadLine1: string;
+	subheadLine2: string;
+	updatedAt: string;
+}
+
+export interface LtoItemDto {
+	id: number;
+	sortOrder: number;
+	isEnabled: boolean;
+	name: string | null;
+	imageUrl: string | null;
+	orderNowUrl: string | null;
+	seeDetailsUrl: string | null;
+	updatedAt: string;
+}
+
 export interface SeedCategoryStatus {
 	category: string;
 	status: 'seeded' | 'empty' | 'locked';

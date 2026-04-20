@@ -57,6 +57,7 @@ builder.Services.AddScoped<IPromotionRepository, PromotionRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<ISearchConfigRepository, SearchConfigRepository>();
 builder.Services.AddScoped<ICarouselSlideRepository, CarouselSlideRepository>();
+builder.Services.AddScoped<ILtoRepository, LtoRepository>();
 
 // Services
 builder.Services.AddScoped<IJwtService, JwtService>();

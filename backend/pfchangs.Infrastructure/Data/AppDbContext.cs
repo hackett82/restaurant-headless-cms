@@ -12,6 +12,8 @@ public class AppDbContext : DbContext
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
     public DbSet<SearchConfig> SearchConfig => Set<SearchConfig>();
     public DbSet<CarouselSlide> CarouselSlides => Set<CarouselSlide>();
+    public DbSet<LtoSection> LtoSections => Set<LtoSection>();
+    public DbSet<LtoItem> LtoItems => Set<LtoItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -62,6 +64,24 @@ public class AppDbContext : DbContext
             e.Property(s => s.BackgroundVideoUrl).HasMaxLength(1000);
             e.Property(s => s.TextPlacement).HasMaxLength(20).HasDefaultValue("TopCenter");
             e.Property(s => s.ButtonPlacement).HasMaxLength(20).HasDefaultValue("Center");
+        });
+
+        modelBuilder.Entity<LtoSection>(e =>
+        {
+            e.HasKey(s => s.Id);
+            e.Property(s => s.Title).HasMaxLength(300).IsRequired();
+            e.Property(s => s.SubheadLine1).HasMaxLength(500);
+            e.Property(s => s.SubheadLine2).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<LtoItem>(e =>
+        {
+            e.HasKey(i => i.Id);
+            e.HasIndex(i => i.SortOrder).IsUnique();
+            e.Property(i => i.Name).HasMaxLength(300);
+            e.Property(i => i.ImageUrl).HasMaxLength(1000);
+            e.Property(i => i.OrderNowUrl).HasMaxLength(500);
+            e.Property(i => i.SeeDetailsUrl).HasMaxLength(500);
         });
     }
 }

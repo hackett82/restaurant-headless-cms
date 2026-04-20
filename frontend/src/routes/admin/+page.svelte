@@ -23,10 +23,17 @@
 			</li>
 			<li class="page-card">
 				<div class="page-card__info">
-					<span class="page-card__name">Carousel Slides</span>
+					<span class="page-card__name">Home - Carousel Slides</span>
 					<span class="page-card__slug">Manage the 8 homepage hero carousel slides</span>
 				</div>
 				<a href="/admin/carousel" class="page-card__link">Edit →</a>
+			</li>
+			<li class="page-card">
+				<div class="page-card__info">
+					<span class="page-card__name">Home - LTO Section</span>
+					<span class="page-card__slug">Manage the Flavor in Bloom section title, subhead, and food items</span>
+				</div>
+				<a href="/admin/lto" class="page-card__link">Edit →</a>
 			</li>
 		</ul>
 

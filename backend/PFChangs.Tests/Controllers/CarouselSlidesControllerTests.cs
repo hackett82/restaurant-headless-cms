@@ -5,6 +5,8 @@ using PFChangs.Api.Controllers;
 using PFChangs.Core.Common;
 using PFChangs.Core.Entities;
 using PFChangs.Core.Repositories;
+using ApiRequest  = PFChangs.Api.Controllers.UpdateCarouselSlideRequest;
+using RepoRequest = PFChangs.Core.Repositories.UpdateCarouselSlideRequest;
 
 namespace PFChangs.Tests.Controllers;
 
@@ -35,7 +37,7 @@ public class CarouselSlidesControllerTests
         UpdatedAt = DateTime.UtcNow
     };
 
-    private static UpdateCarouselSlideRequest ValidBody(
+    private static ApiRequest ValidBody(
         string textPlacement = "TopCenter",
         string buttonPlacement = "Center") => new(
             IsEnabled: true,
@@ -151,7 +153,7 @@ public class CarouselSlidesControllerTests
     [Fact]
     public async Task Update_SlotIndex1_IsValid()
     {
-        _repo.UpdateAsync(1, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(1));
+        _repo.UpdateAsync(1, Arg.Any<RepoRequest>()).Returns(MakeSlide(1));
 
         var result = await _sut.Update(1, ValidBody());
 
@@ -161,7 +163,7 @@ public class CarouselSlidesControllerTests
     [Fact]
     public async Task Update_SlotIndex8_IsValid()
     {
-        _repo.UpdateAsync(8, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(8));
+        _repo.UpdateAsync(8, Arg.Any<RepoRequest>()).Returns(MakeSlide(8));
 
         var result = await _sut.Update(8, ValidBody());
 
@@ -173,7 +175,7 @@ public class CarouselSlidesControllerTests
     [Fact]
     public async Task Update_SlideNotFound_Returns404()
     {
-        _repo.UpdateAsync(5, Arg.Any<UpdateCarouselSlideRequest>()).Returns((CarouselSlide?)null);
+        _repo.UpdateAsync(5, Arg.Any<RepoRequest>()).Returns((CarouselSlide?)null);
 
         var result = await _sut.Update(5, ValidBody());
 
@@ -190,22 +192,22 @@ public class CarouselSlidesControllerTests
     [InlineData("TopRight")]
     public async Task Update_ValidTextPlacement_PassesThroughToRepository(string placement)
     {
-        _repo.UpdateAsync(1, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(1));
+        _repo.UpdateAsync(1, Arg.Any<RepoRequest>()).Returns(MakeSlide(1));
 
         await _sut.Update(1, ValidBody(textPlacement: placement));
 
-        await _repo.Received(1).UpdateAsync(1, Arg.Is<UpdateCarouselSlideRequest>(
+        await _repo.Received(1).UpdateAsync(1, Arg.Is<RepoRequest>(
             r => r.TextPlacement == placement));
     }
 
     [Fact]
     public async Task Update_InvalidTextPlacement_DefaultsToTopCenter()
     {
-        _repo.UpdateAsync(1, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(1));
+        _repo.UpdateAsync(1, Arg.Any<RepoRequest>()).Returns(MakeSlide(1));
 
         await _sut.Update(1, ValidBody(textPlacement: "BottomLeft"));
 
-        await _repo.Received(1).UpdateAsync(1, Arg.Is<UpdateCarouselSlideRequest>(
+        await _repo.Received(1).UpdateAsync(1, Arg.Is<RepoRequest>(
             r => r.TextPlacement == "TopCenter"));
     }
 
@@ -215,22 +217,22 @@ public class CarouselSlidesControllerTests
     [InlineData("Right")]
     public async Task Update_ValidButtonPlacement_PassesThroughToRepository(string placement)
     {
-        _repo.UpdateAsync(1, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(1));
+        _repo.UpdateAsync(1, Arg.Any<RepoRequest>()).Returns(MakeSlide(1));
 
         await _sut.Update(1, ValidBody(buttonPlacement: placement));
 
-        await _repo.Received(1).UpdateAsync(1, Arg.Is<UpdateCarouselSlideRequest>(
+        await _repo.Received(1).UpdateAsync(1, Arg.Is<RepoRequest>(
             r => r.ButtonPlacement == placement));
     }
 
     [Fact]
     public async Task Update_InvalidButtonPlacement_DefaultsToCenter()
     {
-        _repo.UpdateAsync(1, Arg.Any<UpdateCarouselSlideRequest>()).Returns(MakeSlide(1));
+        _repo.UpdateAsync(1, Arg.Any<RepoRequest>()).Returns(MakeSlide(1));
 
         await _sut.Update(1, ValidBody(buttonPlacement: "Middle"));
 
-        await _repo.Received(1).UpdateAsync(1, Arg.Is<UpdateCarouselSlideRequest>(
+        await _repo.Received(1).UpdateAsync(1, Arg.Is<RepoRequest>(
             r => r.ButtonPlacement == "Center"));
     }
 
@@ -243,7 +245,7 @@ public class CarouselSlidesControllerTests
         slide.HeroHeadline = "Updated Headline";
         slide.TextPlacement = "TopRight";
         slide.ButtonPlacement = "Right";
-        _repo.UpdateAsync(3, Arg.Any<UpdateCarouselSlideRequest>()).Returns(slide);
+        _repo.UpdateAsync(3, Arg.Any<RepoRequest>()).Returns(slide);
 
         var result = await _sut.Update(3, ValidBody(textPlacement: "TopRight", buttonPlacement: "Right"));
 
@@ -260,7 +262,7 @@ public class CarouselSlidesControllerTests
     {
         var slide = MakeSlide(2);
         slide.SecondaryCTAText = null;
-        _repo.UpdateAsync(2, Arg.Any<UpdateCarouselSlideRequest>()).Returns(slide);
+        _repo.UpdateAsync(2, Arg.Any<RepoRequest>()).Returns(slide);
 
         var result = await _sut.Update(2, ValidBody());
 
