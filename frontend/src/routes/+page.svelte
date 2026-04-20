@@ -109,25 +109,35 @@
 				{#each ltoItems as item}
 					<li class="food-category__item">
 						<div class="food-items__item">
-							{#if ltoSection.imagePosition !== 'below'}
+							{#if ltoSection.imagePosition === 'below'}
+								<div class="food-items__footer">
+									<a href={item.orderNowUrl ?? 'https://order.pfchangs.com/'} class="footer-btn footer-btn--order">
+										<img src="/images/ui/rice-bowl.png" alt="" class="footer-btn-icon" />
+										Order Now
+									</a>
+									<a href={item.seeDetailsUrl ?? '/menu'} class="footer-btn footer-btn--details">
+										<img src="/images/ui/info.png" alt="" class="footer-btn-icon" />
+										See Details
+									</a>
+								</div>
 								<div class="food-item-img">
 									<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
 								</div>
-							{/if}
-							<h3 class="food-items__title">{item.name}</h3>
-							<div class="food-items__footer">
-								<a href={item.orderNowUrl ?? 'https://order.pfchangs.com/'} class="footer-btn footer-btn--order">
-									<img src="/images/ui/rice-bowl.png" alt="" class="footer-btn-icon" />
-									Order Now
-								</a>
-								<a href={item.seeDetailsUrl ?? '/menu'} class="footer-btn footer-btn--details">
-									<img src="/images/ui/info.png" alt="" class="footer-btn-icon" />
-									See Details
-								</a>
-							</div>
-							{#if ltoSection.imagePosition === 'below'}
+								<h3 class="food-items__title">{item.name}</h3>
+							{:else}
 								<div class="food-item-img">
 									<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
+								</div>
+								<h3 class="food-items__title">{item.name}</h3>
+								<div class="food-items__footer">
+									<a href={item.orderNowUrl ?? 'https://order.pfchangs.com/'} class="footer-btn footer-btn--order">
+										<img src="/images/ui/rice-bowl.png" alt="" class="footer-btn-icon" />
+										Order Now
+									</a>
+									<a href={item.seeDetailsUrl ?? '/menu'} class="footer-btn footer-btn--details">
+										<img src="/images/ui/info.png" alt="" class="footer-btn-icon" />
+										See Details
+									</a>
 								</div>
 							{/if}
 						</div>

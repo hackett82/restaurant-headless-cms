@@ -6,6 +6,7 @@ import type { LtoSectionDto, LtoItemDto } from '$lib/types/api';
 const mockSection: LtoSectionDto = {
 	id: 1,
 	isEnabled: true,
+	imagePosition: 'above',
 	title: 'Flavor in Bloom Menu',
 	subheadLine1: 'Celebrate the season.',
 	subheadLine2: 'Fresh flavors.',
