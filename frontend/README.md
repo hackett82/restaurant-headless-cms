@@ -98,7 +98,7 @@ src/
     ├── +layout.server.ts           Exposes user, previewMode, authProvider to all pages
     ├── +layout.svelte              Root layout — Nav, Footer, CookieConsentBanner, preview banner
     ├── +page.svelte                Homepage (hero carousel, LTO cards, rewards)
-    ├── +page.server.ts             Homepage load — fetches page + promotions from API
+    ├── +page.server.ts             Homepage load — fetches page, promotions, carousel slides, LTO section + items
     ├── +error.svelte               Branded error page (404 / 5xx variants)
     ├── search/
     │   ├── +page.svelte            ★ Search results page — grouped by Pages, Promotions, Locations
@@ -115,6 +115,14 @@ src/
     │   ├── seed-status/
     │   │   ├── +page.svelte        Seed data health check + fill missing content (SuperAdmin only)
     │   │   └── +page.server.ts     GET /api/admin/seed-status + POST fill action
+    │   ├── carousel/
+    │   │   ├── +page.svelte        ★ Home - Carousel Slides editor — 8-tab slide manager
+    │   │   ├── +page.server.ts     load (fetchCarouselSlides) + saveSlide action → PUT /api/carousel/{slot}
+    │   │   └── carousel.svelte.test.ts  Vitest browser component tests (34 tests)
+    │   ├── lto/
+    │   │   ├── +page.svelte        ★ Home - LTO Section editor — section header + 8-tab item manager
+    │   │   ├── +page.server.ts     load (fetchLtoSection + fetchLtoItems) + saveSection/saveItem actions
+    │   │   └── lto.svelte.test.ts  Vitest browser component tests (11 tests)
     │   ├── pages/
     │   │   └── home/
     │   │       ├── +page.svelte    Homepage hero editor (6 text inputs)
@@ -202,6 +210,14 @@ const res = await fetch(`${PUBLIC_API_URL}/api/pages/home`);
 | `updateSearchConfig(config, token)` | `PUT /api/admin/search-config` — Admin+ only |
 | `createAuditLog(action, entityType, token, entityId?, detail?)` | `POST /api/admin/audit` — Admin+ only |
 | `fetchMenu(restaurantId?, token?)` | `GET /api/menu` |
+| `fetchCarouselSlides(token)` | `GET /api/carousel` — Admin+ only, all 8 slots |
+| `fetchEnabledCarouselSlides()` | `GET /api/carousel/enabled` — homepage only |
+| `updateCarouselSlide(slotIndex, data, token)` | `PUT /api/carousel/{slot}` — Admin+ only |
+| `fetchLtoSection(token?)` | `GET /api/lto/section` — public; homepage + admin |
+| `updateLtoSection(data, token)` | `PUT /api/lto/section` — Admin+ only |
+| `fetchLtoItems(token)` | `GET /api/lto/items` — Admin+ only, all 8 items |
+| `fetchEnabledLtoItems()` | `GET /api/lto/items/enabled` — homepage only |
+| `updateLtoItem(id, data, token)` | `PUT /api/lto/items/{id}` — Admin+ only |
 
 ### Error handling
 
@@ -295,6 +311,8 @@ All `/admin/*` routes are auth-guarded by `hooks.server.ts`. Unauthenticated req
 | `/admin/login` | Public | Dual-auth login — local email+password and/or Microsoft SSO |
 | `/admin` | Any authenticated | Dashboard — links to page editors and SuperAdmin tools |
 | `/admin/pages/home` | Any authenticated | Homepage hero editor — 6 text inputs |
+| `/admin/carousel` | Any authenticated | Home - Carousel Slides — 8-tab slide editor (headline, subhead, CTA, background, placement) |
+| `/admin/lto` | Any authenticated | Home - LTO Section — section header editor + 8-tab food item editor |
 | `/admin/search` | Any authenticated | Search settings — toggle content categories, set limits |
 | `/admin/seed-status` | Any authenticated | Seed data health check — fill missing default content |
 | `/admin/auth-settings` | SuperAdmin | Read-only view of active authentication providers |
@@ -350,7 +368,8 @@ Required on every public route. Wraps `<svelte:head>`.
 static/
 ├── images/
 │   ├── live/        35 images downloaded from pfchangs.com during recon
-│   └── recon/       Playwright screenshots at 1280px, 768px, 375px
+│   ├── recon/       Playwright screenshots at 1280px, 768px, 375px
+│   └── ui/          App UI icons (rice-bowl.png, info.png — LTO card buttons)
 └── favicon.png
 ```
 

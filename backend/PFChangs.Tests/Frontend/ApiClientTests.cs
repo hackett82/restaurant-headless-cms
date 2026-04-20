@@ -286,4 +286,71 @@ public class ApiClientTests
             because: "localhost must only appear as a fallback in the null coalescing, " +
                      "not hardcoded as the primary base URL");
     }
+
+    // ── LTO section ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiClient_ExportsFetchLtoSection()
+    {
+        _content.Should().Contain("export async function fetchLtoSection",
+            because: "homepage server and admin LTO page both fetch the singleton section header");
+    }
+
+    [Fact]
+    public void ApiClient_FetchLtoSection_CallsCorrectEndpoint()
+    {
+        _content.Should().Contain("/api/lto/section",
+            because: "endpoint must match LtoController GET /api/lto/section");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsUpdateLtoSection()
+    {
+        _content.Should().Contain("export async function updateLtoSection",
+            because: "admin saveSection action calls updateLtoSection to persist header changes");
+    }
+
+    [Fact]
+    public void ApiClient_UpdateLtoSection_UsesPut()
+    {
+        _content.Should().Contain("updateLtoSection")
+            .And.Contain("method: 'PUT'",
+                because: "updating the section header must use PUT to match LtoController.UpdateSection");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsFetchLtoItems()
+    {
+        _content.Should().Contain("export async function fetchLtoItems",
+            because: "admin LTO page calls fetchLtoItems to load all 8 items for editing");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsFetchEnabledLtoItems()
+    {
+        _content.Should().Contain("export async function fetchEnabledLtoItems",
+            because: "homepage server calls fetchEnabledLtoItems to get only visible food cards");
+    }
+
+    [Fact]
+    public void ApiClient_FetchEnabledLtoItems_CallsEnabledEndpoint()
+    {
+        _content.Should().Contain("/api/lto/items/enabled",
+            because: "homepage only needs enabled items — the /enabled endpoint filters server-side");
+    }
+
+    [Fact]
+    public void ApiClient_ExportsUpdateLtoItem()
+    {
+        _content.Should().Contain("export async function updateLtoItem",
+            because: "admin saveItem action calls updateLtoItem to persist per-item changes");
+    }
+
+    [Fact]
+    public void ApiClient_UpdateLtoItem_UsesPut()
+    {
+        _content.Should().Contain("updateLtoItem")
+            .And.Contain("method: 'PUT'",
+                because: "updating an item must use PUT to match LtoController.UpdateItem");
+    }
 }

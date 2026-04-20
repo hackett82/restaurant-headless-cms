@@ -25,6 +25,8 @@ Pure domain layer. References FluentValidation only.
 | `Entities/Promotion.cs` | Marketing promotion — title, body, image URL, domain tag, active window |
 | `Entities/AuditLogEntry.cs` | Admin audit trail — action, entityType, entityId, performedBy, detail, timestamp |
 | `Entities/SearchConfig.cs` | Single-row search configuration — per-category toggles, maxResultsPerCategory, minQueryLength |
+| `Entities/LtoSection.cs` | Singleton LTO section header — title, subheadLine1, subheadLine2, updatedAt |
+| `Entities/LtoItem.cs` | LTO food item — sortOrder, isEnabled, name, imageUrl, orderNowUrl, seeDetailsUrl |
 | `Common/ApiResponse<T>` | Uniform envelope record with `Ok(data)` and `Fail(errors)` factory methods |
 | `DTOs/LoginRequest.cs` | `LoginRequest`, `ForgotPasswordRequest`, `AuthUserDto`, `LocalSessionDto` records |
 | `DTOs/AuthConfigDto.cs` | `AuthConfigDto`, `EntraConfigDto` — public auth provider config returned by `GET /api/auth/config` |
@@ -35,6 +37,7 @@ Pure domain layer. References FluentValidation only.
 | `Repositories/IPromotionRepository` | `GetActiveByDomainAsync(string domain)` |
 | `Repositories/IAuditLogRepository` | `AddAsync`, `GetAllAsync(page, pageSize)` |
 | `Repositories/ISearchConfigRepository` | `GetAsync()`, `UpdateAsync(config)` |
+| `Repositories/ILtoRepository` | `GetSectionAsync`, `UpdateSectionAsync`, `GetAllItemsAsync`, `GetEnabledItemsAsync`, `UpdateItemAsync` |
 | `Requests/CreateAuditLogRequest.cs` | FluentValidation — action/entityType max-length |
 | `Requests/UpdateSearchConfigRequest.cs` | FluentValidation — maxResultsPerCategory 1–50, minQueryLength 1–10 |
 | `Services/IEmailService` | `SendAsync(to, subject, htmlBody)` |
@@ -52,12 +55,13 @@ Data access and service implementation layer. References Core only.
 
 | File | Purpose |
 |---|---|
-| `Data/AppDbContext.cs` | EF Core 9 `DbContext`; unique index on `Page.Slug`; DbSets for Pages, Promotions, AuditLog, SearchConfig |
-| `Data/DataSeeder.cs` | Idempotent seed: home page + 3 homepage promotions |
+| `Data/AppDbContext.cs` | EF Core 9 `DbContext`; unique index on `Page.Slug`; DbSets for Pages, Promotions, AuditLog, SearchConfig, LtoSections, LtoItems |
+| `Data/DataSeeder.cs` | Idempotent seed: home page + 3 homepage promotions + 1 LTO section + 8 LTO items |
 | `Repositories/PageRepository.cs` | Queries published pages by slug |
 | `Repositories/PromotionRepository.cs` | Queries active promotions in date window by domain |
 | `Repositories/AuditLogRepository.cs` | Writes entries; paged read ordered by timestamp descending |
 | `Repositories/SearchConfigRepository.cs` | Singleton read with lazy-init default row; atomic update |
+| `Repositories/LtoRepository.cs` | LTO section (singleton row, lazy-init on first read) + item CRUD; enabled items filtered by `IsEnabled` flag |
 | `Services/MigrationHostedService.cs` | `IHostedService` that runs `MigrateAsync` + `DataSeeder` on startup |
 | `Services/NullEmailService.cs` | `IEmailService` no-op — registered when `Email:SmtpHost` is absent |
 | `Services/MockPunchhService.cs` | `IPunchhService` stub — registered when `Punchh:BaseUrl` is absent |
@@ -88,6 +92,7 @@ ASP.NET Core Web API. References Core and Infrastructure.
 | `Controllers/AuthController.cs` | `GET /api/auth/config` (public), `POST /api/auth/login` (local only, 403 if disabled), `POST /api/auth/aad-callback` (Entra only), `POST /api/auth/forgot-password` |
 | `Controllers/AuditController.cs` | `POST /api/admin/audit` (Admin+), `GET /api/admin/audit` (SuperAdmin) |
 | `Controllers/SearchController.cs` | `GET /api/search?q=` (public), `GET/PUT /api/admin/search-config` (Admin+) |
+| `Controllers/LtoController.cs` | `GET /api/lto/section`, `PUT /api/lto/section`, `GET /api/lto/items`, `GET /api/lto/items/enabled`, `PUT /api/lto/items/{id}` |
 
 **NuGet packages**
 - `Swashbuckle.AspNetCore` 7
@@ -354,6 +359,35 @@ GET  /api/admin/audit    — requires SuperAdmin JWT
 
 ---
 
+### LTO (Limited Time Offer)
+
+```
+GET  /api/lto/section
+PUT  /api/lto/section
+GET  /api/lto/items
+GET  /api/lto/items/enabled
+PUT  /api/lto/items/{id}
+```
+
+`GET /api/lto/section` and `GET /api/lto/items/enabled` are public — called by the homepage to render the "Flavor in Bloom" section. `PUT` endpoints require an Admin+ JWT. The section is a singleton row (id=1) that is lazy-initialised on first read. There are always exactly 8 items, seeded by `DataSeeder`.
+
+**PUT /api/lto/section body**
+```json
+{ "title": "Flavor in Bloom Menu", "subheadLine1": "Celebrate the season...", "subheadLine2": "Fresh flavors..." }
+```
+
+**PUT /api/lto/items/{id} body**
+```json
+{ "isEnabled": true, "name": "Miso Lobster Dumplings", "imageUrl": "/images/live/dish.jpg", "orderNowUrl": "https://order.pfchangs.com/", "seeDetailsUrl": "/menu" }
+```
+
+**404 Not Found** — when `id` does not match any item
+```json
+{ "success": false, "errors": { "general": ["LTO item 99 not found."] } }
+```
+
+---
+
 ### Swagger UI
 
 ```
@@ -482,15 +516,15 @@ cd backend
 dotnet test PFChangs.Tests/PFChangs.Tests.csproj
 ```
 
-Runs all 230 tests across suites. All must pass. CI runs this on every push.
+Runs all 274 tests across suites. All must pass. CI runs this on every push.
 
 ### Test suites
 
 | File | Tests | What it covers |
 |---|---|---|
 | `Api/ApiResponseEnvelopeTests.cs` | 4 | `ApiResponse<T>` camelCase serialisation, `Ok`/`Fail` shape, errors keyed by field |
-| `Frontend/AppTypesTests.cs` | 18 | `app.d.ts`, `src/lib/types/api.ts`, `src/lib/types/auth.ts`, `src/lib/server/api.ts` — file existence, Locals shape, all four roles, `authProvider`, `ApiResponse` fields, six hero fields, `MicrosoftJwtPayload`, `LocalJwtPayload`, type guards, `AuthConfigDto`, `LocalSessionDto`, `AadSessionDto`, `AuthUser.authProvider`, auth functions |
-| `Frontend/ApiClientTests.cs` | 28 | `src/lib/server/api.ts` — file location, imports, auth/content functions, 204 handling, `ApiError` throwing, Bearer header, safety checks |
+| `Frontend/AppTypesTests.cs` | 25 | `app.d.ts`, `src/lib/types/api.ts`, `src/lib/types/auth.ts`, `src/lib/server/api.ts` — file existence, Locals shape, all four roles, `authProvider`, `ApiResponse` fields, six hero fields, `MicrosoftJwtPayload`, `LocalJwtPayload`, type guards, `AuthConfigDto`, `LocalSessionDto`, `AadSessionDto`, `AuthUser.authProvider`, auth functions, `LtoSectionDto`, `LtoItemDto` |
+| `Frontend/ApiClientTests.cs` | 37 | `src/lib/server/api.ts` — file location, imports, auth/content functions, 204 handling, `ApiError` throwing, Bearer header, safety checks, LTO functions (`fetchLtoSection`, `updateLtoSection`, `fetchLtoItems`, `fetchEnabledLtoItems`, `updateLtoItem`) |
 | `Frontend/HooksTests.cs` | 28 | `src/hooks.server.ts` — file existence, type guard imports, cookie constants, httpOnly/secure/sameSite, cookie helpers, locals initialisation, locals population, `normalisedUser` (oid, preferred_username, Viewer default), local-only refresh rotation, new cookies on refresh, 302 admin redirect, `ADMIN_PUBLIC_ROUTES`, `/auth/callback`, preview mode from search param, no `Preview:Secret` in hooks |
 | `Frontend/PageMetaTests.cs` | 21 | `PageMeta.svelte` (title/description/canonical/noindex/previewMode props, org name append, canonical link, robots index/noindex, OG tags, Twitter Card, JSON-LD @html), `jsonLd.ts` (buildRestaurantJsonLd, buildFaqJsonLd with 4 questions, buildWebsiteJsonLd with SearchAction), homepage usage |
 | `Frontend/LayoutTests.cs` | 26 | `+layout.server.ts` (user/previewMode/authProvider), `+layout.svelte` (app.css, Nav, Footer, CookieConsentBanner, preview banner, main landmark, aria-label), `Nav.svelte` (user prop, no offers/beverages, transparent header, #000000 nav, admin link), `Footer.svelte` (privacy-policy, cookie-policy, terms-of-use, also-of-interest bar), `CookieConsentBanner.svelte` (file exists) |
@@ -505,6 +539,10 @@ Runs all 230 tests across suites. All must pass. CI runs this on every push.
 | `Frontend/AuthCallbackPageTests.cs` | 6 | Server/Svelte file existence, `code` param extraction, `redirect(302`, error param, `PageMeta` |
 | `Controllers/AuditControllerTests.cs` | 7 | POST 200 with valid body, 400 on empty action/entityType, performedBy from JWT email, GET paged results, out-of-range pageSize normalised, detail >1000 chars fails |
 | `Controllers/SearchControllerTests.cs` | 8 | Null/empty q → 400, too-short q → 400 with message, valid query → 200, whitespace trimmed, GetConfig returns current config, UpdateConfig saves, invalid maxResults → 400 |
+| `Controllers/CarouselSlidesControllerTests.cs` | 10 | `GET /api/carousel` (all 8), `GET /api/carousel/enabled`, `PUT /api/carousel/{slot}` (valid + 404 + 400 placement), textPlacement/buttonPlacement forwarded |
+| `Controllers/LtoControllerTests.cs` | 11 | `GetSection` (200, all fields), `UpdateSection` (200, repo forwarded), `GetItems` (200, 8 items, all fields), `GetEnabledItems` (200, filtered, correct repo method), `UpdateItem` (200, 404 when missing, repo forwarded) |
+| `Frontend/CarouselAdminPageTests.cs` | 18 | Server/Svelte file existence, `fetchCarouselSlides`, `saveSlide` action, placement fields, `isEnabled`, `tab-bar`, `tab-panel`, `activeTab`, homepage `fetchEnabledCarouselSlides` |
+| `Frontend/LtoAdminPageTests.cs` | 21 | Server/Svelte file existence, `fetchLtoSection`, `fetchLtoItems`, parallel load, `saveSection`/`saveItem` actions, all form fields, `PageMeta`, `AdminPageHead`, tab UI, `reset: false`, homepage `fetchEnabledLtoItems` |
 | `Services/MockPunchhServiceTests.cs` | 4 | Known/unknown member lookup, known/unknown offers |
 | `Services/NullEmailServiceTests.cs` | 2 | `SendAsync` never throws, completes successfully |
 | `Services/OloServiceCacheTests.cs` | 1 | Second call returns cached result, `IHttpClientFactory` not called twice |

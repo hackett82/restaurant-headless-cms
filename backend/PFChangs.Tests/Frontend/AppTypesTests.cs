@@ -277,4 +277,53 @@ public class AppTypesTests
             .And.Contain("'Right'",
                 because: "buttonPlacement must be a string union to prevent invalid class bindings");
     }
+
+    // ─── LtoSectionDto ────────────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiTypes_DefinesLtoSectionDto()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("interface LtoSectionDto",
+            because: "LtoSectionDto must be defined to type the section header API response");
+    }
+
+    [Fact]
+    public void ApiTypes_LtoSectionDto_HasRequiredFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("title:")
+            .And.Contain("subheadLine1:")
+            .And.Contain("subheadLine2:",
+                because: "LtoSectionDto must include all three editable header fields");
+    }
+
+    // ─── LtoItemDto ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public void ApiTypes_DefinesLtoItemDto()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("interface LtoItemDto",
+            because: "LtoItemDto must be defined to type the food item API response");
+    }
+
+    [Fact]
+    public void ApiTypes_LtoItemDto_HasCoreFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("sortOrder:")
+            .And.Contain("isEnabled:",
+                because: "LtoItemDto must include sortOrder for tab ordering and isEnabled for visibility toggle");
+    }
+
+    [Fact]
+    public void ApiTypes_LtoItemDto_HasUrlFields()
+    {
+        var content = File.ReadAllText(_apiTypesPath);
+        content.Should().Contain("imageUrl:")
+            .And.Contain("orderNowUrl:")
+            .And.Contain("seeDetailsUrl:",
+                because: "LtoItemDto must include all three URL fields matching the homepage card buttons");
+    }
 }
