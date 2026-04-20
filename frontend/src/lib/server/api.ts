@@ -317,7 +317,7 @@ export async function fetchLtoSection(token?: string): Promise<LtoSectionDto> {
 }
 
 export async function updateLtoSection(
-	data: { isEnabled: boolean; title: string; subheadLine1: string; subheadLine2: string },
+	data: { isEnabled: boolean; imagePosition: string; title: string; subheadLine1: string; subheadLine2: string },
 	token: string
 ): Promise<LtoSectionDto> {
 	return apiFetch<LtoSectionDto>('/api/lto/section', { method: 'PUT', body: JSON.stringify(data) }, token);

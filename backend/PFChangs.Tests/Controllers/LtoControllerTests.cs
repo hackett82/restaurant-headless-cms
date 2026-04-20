@@ -75,7 +75,7 @@ public class LtoControllerTests
     [Fact]
     public async Task UpdateSection_Returns200_WithUpdatedDto()
     {
-        var req = new UpdateLtoSectionRequest(true, "New Title", "Line 1", "Line 2");
+        var req = new UpdateLtoSectionRequest(true, "above", "New Title", "Line 1", "Line 2");
         var updated = MakeSection();
         updated.Title = "New Title";
         _repo.UpdateSectionAsync(req).Returns(updated);
@@ -91,7 +91,7 @@ public class LtoControllerTests
     [Fact]
     public async Task UpdateSection_ForwardsRequestToRepository()
     {
-        var req = new UpdateLtoSectionRequest(true, "Title", "Sub 1", "Sub 2");
+        var req = new UpdateLtoSectionRequest(true, "above", "Title", "Sub 1", "Sub 2");
         _repo.UpdateSectionAsync(req).Returns(MakeSection());
 
         await _sut.UpdateSection(req);

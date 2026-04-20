@@ -8,17 +8,20 @@
 
 	let { data, form }: { data: PageData; form: any } = $props();
 
+	// ── Settings state (visibility + image position) ──────────────────────────
+	type SettingsState = { isEnabled: boolean; imagePosition: string; saving: boolean };
+	const settings: SettingsState = $state(
+		untrack(() => ({
+			isEnabled:     data.section.isEnabled,
+			imagePosition: data.section.imagePosition || 'above',
+			saving: false
+		}))
+	);
+
 	// ── Section header state ──────────────────────────────────────────────────
-	type SectionState = {
-		isEnabled: boolean;
-		title: string;
-		subheadLine1: string;
-		subheadLine2: string;
-		saving: boolean;
-	};
+	type SectionState = { title: string; subheadLine1: string; subheadLine2: string; saving: boolean };
 	const section: SectionState = $state(
 		untrack(() => ({
-			isEnabled:    data.section.isEnabled,
 			title:        data.section.title,
 			subheadLine1: data.section.subheadLine1,
 			subheadLine2: data.section.subheadLine2,
@@ -53,7 +56,7 @@
 	let addingItem = $state(false);
 	let deletingItemId = $state<number | null>(null);
 
-	const canAddItem   = $derived(data.items.length < 15);
+	const canAddItem    = $derived(data.items.length < 15);
 	const canDeleteItem = $derived(data.items.length > 3);
 </script>
 
@@ -63,12 +66,102 @@
 	<main class="admin-main">
 		<AdminPageHead title="Home - LTO Section" />
 		<p class="page-sub">
-			Manage the Flavor in Bloom LTO section on the homepage — section title, subheading, and
-			individual food items.
+			Manage the Flavor in Bloom LTO section on the homepage — display settings, section header,
+			and individual food items.
 		</p>
 
-		<!-- ── Section Header Form (includes visibility toggle) ─────────────── -->
+		<!-- ── Display Settings Card ─────────────────────────────────────────── -->
 		<section class="admin-card">
+			<h2 class="admin-card__title">Display Settings</h2>
+			<p class="card-desc">Controls overall LTO section behaviour on the homepage.</p>
+
+			<form
+				method="POST"
+				action="?/saveSettings"
+				use:enhance={() => {
+					settings.saving = true;
+					return async ({ update }) => {
+						settings.saving = false;
+						await update({ reset: false });
+					};
+				}}
+			>
+				<!-- Passthrough hidden inputs so the PUT payload is always complete -->
+				<input type="hidden" name="title"        value={section.title} />
+				<input type="hidden" name="subheadLine1" value={section.subheadLine1} />
+				<input type="hidden" name="subheadLine2" value={section.subheadLine2} />
+
+				<!-- Section Visibility -->
+				<div class="settings-row">
+					<div class="settings-info">
+						<span class="settings-label">Section Visibility</span>
+						<span class="settings-hint">When off, the entire LTO section is hidden from the homepage.</span>
+					</div>
+					<label class="toggle-label">
+						<input
+							type="checkbox"
+							class="toggle-checkbox"
+							name="isEnabled"
+							value="true"
+							bind:checked={settings.isEnabled}
+							aria-label="Enable LTO section"
+						/>
+						<span class="toggle-track"><span class="toggle-thumb"></span></span>
+						<span class="toggle-text">{settings.isEnabled ? 'Visible' : 'Hidden'}</span>
+					</label>
+					<!-- When unchecked the checkbox is absent; this hidden input sends "false" -->
+					{#if !settings.isEnabled}
+						<input type="hidden" name="isEnabled" value="false" />
+					{/if}
+				</div>
+
+				<div class="divider"></div>
+
+				<!-- Image Position -->
+				<div class="settings-row settings-row--stack">
+					<div class="settings-info">
+						<span class="settings-label">Dish Image Position</span>
+						<span class="settings-hint">Choose where the photo appears on each food card.</span>
+					</div>
+					<div class="radio-group">
+						<label class="radio-option">
+							<input
+								type="radio"
+								name="imagePosition"
+								value="above"
+								bind:group={settings.imagePosition}
+							/>
+							<span class="radio-label">Above buttons</span>
+						</label>
+						<label class="radio-option">
+							<input
+								type="radio"
+								name="imagePosition"
+								value="below"
+								bind:group={settings.imagePosition}
+							/>
+							<span class="radio-label">Below buttons</span>
+						</label>
+					</div>
+				</div>
+
+				{#if form?.settingsSaved}
+					<p class="alert alert--success">Display settings saved.</p>
+				{/if}
+				{#if form?.settingsError}
+					<p class="alert alert--error">{form.settingsError}</p>
+				{/if}
+
+				<div class="form-footer">
+					<button type="submit" class="btn-save" disabled={settings.saving}>
+						{settings.saving ? 'Saving…' : 'Save Settings'}
+					</button>
+				</div>
+			</form>
+		</section>
+
+		<!-- ── Section Header Card ───────────────────────────────────────────── -->
+		<section class="admin-card" style="margin-top:24px">
 			<h2 class="admin-card__title">Section Header</h2>
 
 			<form
@@ -82,25 +175,9 @@
 					};
 				}}
 			>
-				<!-- Visibility toggle — at the top of the form so it's always saved together -->
-				<div class="visibility-row" style="margin-bottom: 24px;">
-					<div class="visibility-info">
-						<span class="visibility-label">Section Visibility</span>
-						<span class="visibility-hint">When off, the entire LTO section is hidden from the homepage.</span>
-					</div>
-					<label class="toggle-label">
-						<input
-							type="checkbox"
-							class="toggle-checkbox"
-							name="isEnabled"
-							value="true"
-							bind:checked={section.isEnabled}
-							aria-label="Enable LTO section"
-						/>
-						<span class="toggle-track"><span class="toggle-thumb"></span></span>
-						<span class="toggle-text">{section.isEnabled ? 'Visible' : 'Hidden'}</span>
-					</label>
-				</div>
+				<!-- Passthrough hidden inputs so the PUT payload is always complete -->
+				<input type="hidden" name="isEnabled"     value={String(settings.isEnabled)} />
+				<input type="hidden" name="imagePosition" value={settings.imagePosition} />
 
 				<div class="field-grid">
 					<div class="field field--full">
@@ -161,8 +238,8 @@
 			</form>
 		</section>
 
-		<!-- ── Item Tabs ──────────────────────────────────────────────────────── -->
-		<section class="admin-card" style="margin-top:32px">
+		<!-- ── Item Tabs ─────────────────────────────────────────────────────── -->
+		<section class="admin-card" style="margin-top:24px">
 			<div class="items-header">
 				<div>
 					<h2 class="admin-card__title" style="margin-bottom:4px">Food Items</h2>
@@ -243,7 +320,6 @@
 								<span class="toggle-text">{item.isEnabled ? 'Enabled' : 'Disabled'}</span>
 							</label>
 
-							<!-- Delete item -->
 							<form
 								method="POST"
 								action="?/deleteItem"
@@ -367,7 +443,22 @@
 </div>
 
 <style>
-	/* reuse admin shell styles from global; scoped overrides only */
+	:global(body) {
+		font-family: 'Proxima Nova', Arial, sans-serif;
+		background: #f4f4f5;
+		color: #111;
+	}
+
+	.admin-shell {
+		min-height: 100vh;
+		padding: 40px 24px 80px;
+	}
+
+	.admin-main {
+		max-width: 760px;
+		margin: 0 auto;
+	}
+
 	.admin-card {
 		background: #fff;
 		border: 1px solid #e5e5e5;
@@ -378,33 +469,70 @@
 	.admin-card__title {
 		font-size: 18px;
 		font-weight: 700;
-		margin: 0 0 20px;
+		margin: 0 0 8px;
 		color: #111;
 	}
 
-	/* ── Visibility switch card ── */
-	.visibility-row {
+	.card-desc {
+		font-size: 13px;
+		color: #666;
+		margin: 0 0 20px;
+	}
+
+	/* ── Settings rows ── */
+	.settings-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 16px;
+		padding: 16px 0;
 	}
 
-	.visibility-info {
+	.settings-row--stack {
+		align-items: flex-start;
+	}
+
+	.settings-info {
 		display: flex;
 		flex-direction: column;
 		gap: 3px;
 	}
 
-	.visibility-label {
+	.settings-label {
 		font-size: 15px;
 		font-weight: 700;
 		color: #111;
 	}
 
-	.visibility-hint {
+	.settings-hint {
 		font-size: 13px;
 		color: #888;
+	}
+
+	.divider {
+		height: 1px;
+		background: #e5e5e5;
+	}
+
+	/* ── Radio group ── */
+	.radio-group {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		flex-shrink: 0;
+	}
+
+	.radio-option {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+	}
+
+	.radio-label {
+		font-size: 14px;
+		font-weight: 600;
+		color: #333;
 	}
 
 	/* ── Items header ── */

@@ -26,6 +26,7 @@ public class LtoRepository : ILtoRepository
     {
         var section = await GetSectionAsync();
         section.IsEnabled = fields.IsEnabled;
+        section.ImagePosition = fields.ImagePosition;
         section.Title = fields.Title;
         section.SubheadLine1 = fields.SubheadLine1;
         section.SubheadLine2 = fields.SubheadLine2;

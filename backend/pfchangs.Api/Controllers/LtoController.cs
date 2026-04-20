@@ -69,11 +69,11 @@ public class LtoController : ControllerBase
     }
 
     private static LtoSectionDto ToSectionDto(Core.Entities.LtoSection s) =>
-        new(s.Id, s.IsEnabled, s.Title, s.SubheadLine1, s.SubheadLine2, s.UpdatedAt);
+        new(s.Id, s.IsEnabled, s.ImagePosition, s.Title, s.SubheadLine1, s.SubheadLine2, s.UpdatedAt);
 
     private static LtoItemDto ToItemDto(Core.Entities.LtoItem i) =>
         new(i.Id, i.SortOrder, i.IsEnabled, i.Name, i.ImageUrl, i.OrderNowUrl, i.SeeDetailsUrl, i.UpdatedAt);
 }
 
-public record LtoSectionDto(int Id, bool IsEnabled, string Title, string SubheadLine1, string SubheadLine2, DateTime UpdatedAt);
+public record LtoSectionDto(int Id, bool IsEnabled, string ImagePosition, string Title, string SubheadLine1, string SubheadLine2, DateTime UpdatedAt);
 public record LtoItemDto(int Id, int SortOrder, bool IsEnabled, string? Name, string? ImageUrl, string? OrderNowUrl, string? SeeDetailsUrl, DateTime UpdatedAt);

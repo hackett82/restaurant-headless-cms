@@ -2,7 +2,7 @@ using PFChangs.Core.Entities;
 
 namespace PFChangs.Core.Repositories;
 
-public record UpdateLtoSectionRequest(bool IsEnabled, string Title, string SubheadLine1, string SubheadLine2);
+public record UpdateLtoSectionRequest(bool IsEnabled, string ImagePosition, string Title, string SubheadLine1, string SubheadLine2);
 public record UpdateLtoItemRequest(bool IsEnabled, string? Name, string? ImageUrl, string? OrderNowUrl, string? SeeDetailsUrl);
 
 public interface ILtoRepository

@@ -69,6 +69,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<LtoSection>(e =>
         {
             e.HasKey(s => s.Id);
+            e.Property(s => s.ImagePosition).HasMaxLength(20).HasDefaultValue("above");
             e.Property(s => s.Title).HasMaxLength(300).IsRequired();
             e.Property(s => s.SubheadLine1).HasMaxLength(500);
             e.Property(s => s.SubheadLine2).HasMaxLength(500);

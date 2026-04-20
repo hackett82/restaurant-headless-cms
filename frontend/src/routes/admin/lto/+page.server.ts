@@ -17,14 +17,30 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	saveSection: async ({ request, locals }) => {
+	saveSettings: async ({ request, locals }) => {
 		const fd = await request.formData();
-		const isEnabled   = fd.get('isEnabled') === 'true';
-		const title       = (fd.get('title')       as string | null) || '';
+		const isEnabled    = fd.get('isEnabled') === 'true';
+		const imagePosition = (fd.get('imagePosition') as string | null) || 'above';
+		const title        = (fd.get('title')        as string | null) || '';
 		const subheadLine1 = (fd.get('subheadLine1') as string | null) || '';
 		const subheadLine2 = (fd.get('subheadLine2') as string | null) || '';
 		try {
-			await updateLtoSection({ isEnabled, title, subheadLine1, subheadLine2 }, locals.token ?? '');
+			await updateLtoSection({ isEnabled, imagePosition, title, subheadLine1, subheadLine2 }, locals.token ?? '');
+			return { settingsSaved: true };
+		} catch (err) {
+			return fail(500, { settingsError: err instanceof Error ? err.message : 'Unexpected error.' });
+		}
+	},
+
+	saveSection: async ({ request, locals }) => {
+		const fd = await request.formData();
+		const isEnabled    = fd.get('isEnabled') === 'true';
+		const imagePosition = (fd.get('imagePosition') as string | null) || 'above';
+		const title        = (fd.get('title')        as string | null) || '';
+		const subheadLine1 = (fd.get('subheadLine1') as string | null) || '';
+		const subheadLine2 = (fd.get('subheadLine2') as string | null) || '';
+		try {
+			await updateLtoSection({ isEnabled, imagePosition, title, subheadLine1, subheadLine2 }, locals.token ?? '');
 			return { sectionSaved: true };
 		} catch (err) {
 			return fail(500, { sectionError: err instanceof Error ? err.message : 'Unexpected error.' });
@@ -33,10 +49,10 @@ export const actions: Actions = {
 
 	saveItem: async ({ request, locals }) => {
 		const fd = await request.formData();
-		const id         = parseInt((fd.get('id') as string) ?? '0', 10);
-		const isEnabled  = fd.get('isEnabled') === 'true';
-		const name       = (fd.get('name')       as string | null) || null;
-		const imageUrl   = (fd.get('imageUrl')   as string | null) || null;
+		const id          = parseInt((fd.get('id') as string) ?? '0', 10);
+		const isEnabled   = fd.get('isEnabled') === 'true';
+		const name        = (fd.get('name')        as string | null) || null;
+		const imageUrl    = (fd.get('imageUrl')    as string | null) || null;
 		const orderNowUrl  = (fd.get('orderNowUrl')  as string | null) || null;
 		const seeDetailsUrl = (fd.get('seeDetailsUrl') as string | null) || null;
 		try {

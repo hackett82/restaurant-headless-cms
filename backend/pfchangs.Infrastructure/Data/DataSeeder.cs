@@ -179,18 +179,12 @@ public static class DataSeeder
             db.LtoSections.Add(new LtoSection
             {
                 IsEnabled = true,
+                ImagePosition = "above",
                 Title = "Flavor in Bloom Menu",
                 SubheadLine1 = "Celebrate the season with P.F. Chang's, a limited-time menu inspired by cherry blossom season",
                 SubheadLine2 = "Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.",
                 UpdatedAt = DateTime.UtcNow
             });
-            await db.SaveChangesAsync();
-        }
-        else if (!section.IsEnabled)
-        {
-            // Backfill: the AddLtoSectionIsEnabled migration used defaultValue: false,
-            // so any section row created before that migration will be hidden. Restore to visible.
-            section.IsEnabled = true;
             await db.SaveChangesAsync();
         }
 

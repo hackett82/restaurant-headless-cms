@@ -109,9 +109,11 @@
 				{#each ltoItems as item}
 					<li class="food-category__item">
 						<div class="food-items__item">
-							<div class="food-item-img">
-								<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
-							</div>
+							{#if ltoSection.imagePosition !== 'below'}
+								<div class="food-item-img">
+									<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
+								</div>
+							{/if}
 							<h3 class="food-items__title">{item.name}</h3>
 							<div class="food-items__footer">
 								<a href={item.orderNowUrl ?? 'https://order.pfchangs.com/'} class="footer-btn footer-btn--order">
@@ -123,6 +125,11 @@
 									See Details
 								</a>
 							</div>
+							{#if ltoSection.imagePosition === 'below'}
+								<div class="food-item-img">
+									<img src={item.imageUrl ?? ''} alt={item.name ?? ''} loading="lazy" />
+								</div>
+							{/if}
 						</div>
 					</li>
 				{/each}
