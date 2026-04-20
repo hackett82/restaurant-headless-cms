@@ -10,7 +10,7 @@
 	const ltoItems = $derived(data.ltoItems);
 
 	let ltoListEl: HTMLElement | null = $state(null);
-	const LTO_SCROLL = 340; // card width (270) + margins (35×2 = 70)
+	const LTO_SCROLL = 290; // card width (270) + margins (10×2 = 20)
 	function ltoScrollPrev() { ltoListEl?.scrollBy({ left: -LTO_SCROLL, behavior: 'smooth' }); }
 	function ltoScrollNext() { ltoListEl?.scrollBy({ left:  LTO_SCROLL, behavior: 'smooth' }); }
 
@@ -586,13 +586,13 @@
 
 	.food-category__item {
 		flex: 0 0 220px;
-		margin: 0 20px 20px;
+		margin: 0 10px 35px;
 	}
 
 	@media (min-width: 992px) {
 		.food-category__item {
 			flex: 0 0 270px;
-			margin: 0 35px 35px;
+			margin: 0 10px 35px;
 		}
 	}
 
