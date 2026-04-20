@@ -10,7 +10,7 @@
 	const ltoItems = $derived(data.ltoItems);
 
 	let ltoListEl: HTMLElement | null = $state(null);
-	const LTO_SCROLL = 290; // card width (270) + gap (20)
+	const LTO_SCROLL = 340; // card width (270) + margins (35×2 = 70)
 	function ltoScrollPrev() { ltoListEl?.scrollBy({ left: -LTO_SCROLL, behavior: 'smooth' }); }
 	function ltoScrollNext() { ltoListEl?.scrollBy({ left:  LTO_SCROLL, behavior: 'smooth' }); }
 
@@ -95,6 +95,7 @@
 <!-- ============================================================
      SECTION 1 — Flavor in Bloom Menu (LTO card carousel)
      ============================================================ -->
+{#if ltoSection.isEnabled}
 <section class="lto-section">
 	<div class="lto-inner">
 		<div class="lto-header">
@@ -130,6 +131,7 @@
 		</div>
 	</div>
 </section>
+{/if}
 
 <!-- ============================================================
      SECTION 2 — Wine Wednesday editorial promo
@@ -571,7 +573,7 @@
 		display: flex;
 		flex-direction: row;
 		overflow-x: auto;
-		gap: 20px;
+		gap: 0;
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -584,10 +586,14 @@
 
 	.food-category__item {
 		flex: 0 0 220px;
+		margin: 0 20px 20px;
 	}
 
 	@media (min-width: 992px) {
-		.food-category__item { flex: 0 0 270px; }
+		.food-category__item {
+			flex: 0 0 270px;
+			margin: 0 35px 35px;
+		}
 	}
 
 	.food-items__item {
@@ -597,20 +603,28 @@
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
+		width: 100%;
+	}
+
+	@media (min-width: 992px) {
+		.food-items__item {
+			width: 270px;
+			height: 298px;
+		}
 	}
 
 	.food-item-img {
 		width: 100%;
 		aspect-ratio: 3 / 2;
 		overflow: hidden;
+		flex-shrink: 0;
 	}
 
 	@media (min-width: 992px) {
 		.food-item-img {
 			width: 270px;
-			height: 180px;
+			height: 212px;
 			aspect-ratio: unset;
-			flex-shrink: 0;
 		}
 	}
 

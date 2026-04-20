@@ -48,12 +48,32 @@ public class LtoController : ControllerBase
         return Ok(ApiResponse<LtoItemDto>.Ok(ToItemDto(item)));
     }
 
+    [HttpPost("items")]
+    public async Task<IActionResult> AddItem()
+    {
+        var items = await _lto.GetAllItemsAsync();
+        if (items.Count >= 15)
+            return BadRequest(ApiResponse<object>.Fail("Cannot add item: maximum of 15 items allowed."));
+
+        var (item, _) = await _lto.AddItemAsync();
+        return Ok(ApiResponse<LtoItemDto>.Ok(ToItemDto(item)));
+    }
+
+    [HttpDelete("items/{id:int}")]
+    public async Task<IActionResult> DeleteItem(int id)
+    {
+        var (deleted, _, error) = await _lto.DeleteItemAsync(id);
+        if (!deleted)
+            return BadRequest(ApiResponse<object>.Fail(error ?? "Could not delete item."));
+        return Ok(ApiResponse<object>.Ok(null!));
+    }
+
     private static LtoSectionDto ToSectionDto(Core.Entities.LtoSection s) =>
-        new(s.Id, s.Title, s.SubheadLine1, s.SubheadLine2, s.UpdatedAt);
+        new(s.Id, s.IsEnabled, s.Title, s.SubheadLine1, s.SubheadLine2, s.UpdatedAt);
 
     private static LtoItemDto ToItemDto(Core.Entities.LtoItem i) =>
         new(i.Id, i.SortOrder, i.IsEnabled, i.Name, i.ImageUrl, i.OrderNowUrl, i.SeeDetailsUrl, i.UpdatedAt);
 }
 
-public record LtoSectionDto(int Id, string Title, string SubheadLine1, string SubheadLine2, DateTime UpdatedAt);
+public record LtoSectionDto(int Id, bool IsEnabled, string Title, string SubheadLine1, string SubheadLine2, DateTime UpdatedAt);
 public record LtoItemDto(int Id, int SortOrder, bool IsEnabled, string? Name, string? ImageUrl, string? OrderNowUrl, string? SeeDetailsUrl, DateTime UpdatedAt);

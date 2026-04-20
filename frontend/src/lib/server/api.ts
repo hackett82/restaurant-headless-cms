@@ -317,7 +317,7 @@ export async function fetchLtoSection(token?: string): Promise<LtoSectionDto> {
 }
 
 export async function updateLtoSection(
-	data: { title: string; subheadLine1: string; subheadLine2: string },
+	data: { isEnabled: boolean; title: string; subheadLine1: string; subheadLine2: string },
 	token: string
 ): Promise<LtoSectionDto> {
 	return apiFetch<LtoSectionDto>('/api/lto/section', { method: 'PUT', body: JSON.stringify(data) }, token);
@@ -337,6 +337,14 @@ export async function updateLtoItem(
 	token: string
 ): Promise<LtoItemDto> {
 	return apiFetch<LtoItemDto>(`/api/lto/items/${id}`, { method: 'PUT', body: JSON.stringify(data) }, token);
+}
+
+export async function addLtoItem(token: string): Promise<LtoItemDto> {
+	return apiFetch<LtoItemDto>('/api/lto/items', { method: 'POST' }, token);
+}
+
+export async function deleteLtoItem(id: number, token: string): Promise<void> {
+	await apiFetch<null>(`/api/lto/items/${id}`, { method: 'DELETE' }, token);
 }
 
 // ─── Seed validation ──────────────────────────────────────────────────────────

@@ -66,6 +66,7 @@ public class LtoControllerTests
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
         var body = ok.Value.Should().BeOfType<ApiResponse<LtoSectionDto>>().Subject;
         body.Data!.Id.Should().Be(1);
+        body.Data.IsEnabled.Should().BeTrue();
         body.Data.SubheadLine2.Should().Be("Fresh, vibrant flavors.");
     }
 
@@ -74,7 +75,7 @@ public class LtoControllerTests
     [Fact]
     public async Task UpdateSection_Returns200_WithUpdatedDto()
     {
-        var req = new UpdateLtoSectionRequest("New Title", "Line 1", "Line 2");
+        var req = new UpdateLtoSectionRequest(true, "New Title", "Line 1", "Line 2");
         var updated = MakeSection();
         updated.Title = "New Title";
         _repo.UpdateSectionAsync(req).Returns(updated);
@@ -90,7 +91,7 @@ public class LtoControllerTests
     [Fact]
     public async Task UpdateSection_ForwardsRequestToRepository()
     {
-        var req = new UpdateLtoSectionRequest("Title", "Sub 1", "Sub 2");
+        var req = new UpdateLtoSectionRequest(true, "Title", "Sub 1", "Sub 2");
         _repo.UpdateSectionAsync(req).Returns(MakeSection());
 
         await _sut.UpdateSection(req);
@@ -201,5 +202,70 @@ public class LtoControllerTests
         await _sut.UpdateItem(5, req);
 
         await _repo.Received(1).UpdateItemAsync(5, req);
+    }
+
+    // ── AddItem ───────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task AddItem_Returns200_WithNewItemDto()
+    {
+        var existingItems = Enumerable.Range(1, 5).Select(i => MakeItem(i, i)).ToList();
+        _repo.GetAllItemsAsync().Returns(existingItems);
+        var newItem = MakeItem(6, 6);
+        _repo.AddItemAsync().Returns((newItem, 6));
+
+        var result = await _sut.AddItem();
+
+        var ok = result.Should().BeOfType<OkObjectResult>().Subject;
+        var body = ok.Value.Should().BeOfType<ApiResponse<LtoItemDto>>().Subject;
+        body.Success.Should().BeTrue();
+        body.Data!.SortOrder.Should().Be(6);
+    }
+
+    [Fact]
+    public async Task AddItem_Returns400_WhenAtMaximum()
+    {
+        var maxItems = Enumerable.Range(1, 15).Select(i => MakeItem(i, i)).ToList();
+        _repo.GetAllItemsAsync().Returns(maxItems);
+
+        var result = await _sut.AddItem();
+
+        var bad = result.Should().BeOfType<BadRequestObjectResult>().Subject;
+        var body = bad.Value.Should().BeOfType<ApiResponse<object>>().Subject;
+        body.Success.Should().BeFalse();
+    }
+
+    // ── DeleteItem ────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task DeleteItem_Returns200_WhenDeleted()
+    {
+        _repo.DeleteItemAsync(3).Returns((true, 7, (string?)null));
+
+        var result = await _sut.DeleteItem(3);
+
+        result.Should().BeOfType<OkObjectResult>();
+    }
+
+    [Fact]
+    public async Task DeleteItem_Returns400_WhenAtMinimum()
+    {
+        _repo.DeleteItemAsync(1).Returns((false, 3, "Cannot remove item: minimum of 3 items required."));
+
+        var result = await _sut.DeleteItem(1);
+
+        var bad = result.Should().BeOfType<BadRequestObjectResult>().Subject;
+        var body = bad.Value.Should().BeOfType<ApiResponse<object>>().Subject;
+        body.Success.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DeleteItem_Returns400_WhenNotFound()
+    {
+        _repo.DeleteItemAsync(99).Returns((false, 5, "LTO item 99 not found."));
+
+        var result = await _sut.DeleteItem(99);
+
+        result.Should().BeOfType<BadRequestObjectResult>();
     }
 }

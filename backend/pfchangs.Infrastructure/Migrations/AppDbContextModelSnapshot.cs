@@ -182,6 +182,9 @@ namespace pfchangs.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("SubheadLine1")
                         .IsRequired()
                         .HasMaxLength(500)

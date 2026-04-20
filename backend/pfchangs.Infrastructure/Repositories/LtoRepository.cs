@@ -25,6 +25,7 @@ public class LtoRepository : ILtoRepository
     public async Task<LtoSection> UpdateSectionAsync(UpdateLtoSectionRequest fields)
     {
         var section = await GetSectionAsync();
+        section.IsEnabled = fields.IsEnabled;
         section.Title = fields.Title;
         section.SubheadLine1 = fields.SubheadLine1;
         section.SubheadLine2 = fields.SubheadLine2;
@@ -51,5 +52,35 @@ public class LtoRepository : ILtoRepository
         item.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         return item;
+    }
+
+    public async Task<(LtoItem item, int totalCount)> AddItemAsync()
+    {
+        var maxOrder = await _db.LtoItems.MaxAsync(i => (int?)i.SortOrder) ?? 0;
+        var newItem = new LtoItem
+        {
+            SortOrder = maxOrder + 1,
+            IsEnabled = true,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.LtoItems.Add(newItem);
+        await _db.SaveChangesAsync();
+        var total = await _db.LtoItems.CountAsync();
+        return (newItem, total);
+    }
+
+    public async Task<(bool deleted, int totalCount, string? error)> DeleteItemAsync(int id)
+    {
+        var total = await _db.LtoItems.CountAsync();
+        if (total <= 3)
+            return (false, total, "Cannot remove item: minimum of 3 items required.");
+
+        var item = await _db.LtoItems.FindAsync(id);
+        if (item is null)
+            return (false, total, $"LTO item {id} not found.");
+
+        _db.LtoItems.Remove(item);
+        await _db.SaveChangesAsync();
+        return (true, total - 1, null);
     }
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
+	import { invalidateAll } from '$app/navigation';
 	import PageMeta from '$lib/components/ui/PageMeta.svelte';
 	import AdminPageHead from '$lib/components/admin/AdminPageHead.svelte';
 	import type { PageData } from './$types';
@@ -8,9 +9,16 @@
 	let { data, form }: { data: PageData; form: any } = $props();
 
 	// ── Section header state ──────────────────────────────────────────────────
-	type SectionState = { title: string; subheadLine1: string; subheadLine2: string; saving: boolean };
+	type SectionState = {
+		isEnabled: boolean;
+		title: string;
+		subheadLine1: string;
+		subheadLine2: string;
+		saving: boolean;
+	};
 	const section: SectionState = $state(
 		untrack(() => ({
+			isEnabled:    data.section.isEnabled,
 			title:        data.section.title,
 			subheadLine1: data.section.subheadLine1,
 			subheadLine2: data.section.subheadLine2,
@@ -42,6 +50,11 @@
 	);
 
 	let activeTab = $state(0);
+	let addingItem = $state(false);
+	let deletingItemId = $state<number | null>(null);
+
+	const canAddItem   = $derived(data.items.length < 15);
+	const canDeleteItem = $derived(data.items.length > 3);
 </script>
 
 <PageMeta title="Home - LTO Section — Admin" noindex={true} />
@@ -54,8 +67,28 @@
 			individual food items.
 		</p>
 
-		<!-- ── Section Header Form ────────────────────────────────────────── -->
+		<!-- ── Section Visibility Switch ─────────────────────────────────────── -->
 		<section class="admin-card">
+			<div class="visibility-row">
+				<div class="visibility-info">
+					<span class="visibility-label">Section Visibility</span>
+					<span class="visibility-hint">When off, the entire LTO section is hidden from the homepage.</span>
+				</div>
+				<label class="toggle-label">
+					<input
+						type="checkbox"
+						class="toggle-checkbox"
+						bind:checked={section.isEnabled}
+						aria-label="Enable LTO section"
+					/>
+					<span class="toggle-track"><span class="toggle-thumb"></span></span>
+					<span class="toggle-text">{section.isEnabled ? 'Visible' : 'Hidden'}</span>
+				</label>
+			</div>
+		</section>
+
+		<!-- ── Section Header Form ────────────────────────────────────────────── -->
+		<section class="admin-card" style="margin-top:16px">
 			<h2 class="admin-card__title">Section Header</h2>
 
 			<form
@@ -69,6 +102,9 @@
 					};
 				}}
 			>
+				<!-- Pass the current isEnabled state so it's saved with section header -->
+				<input type="hidden" name="isEnabled" value={String(section.isEnabled)} />
+
 				<div class="field-grid">
 					<div class="field field--full">
 						<label for="lto-title">Section Title</label>
@@ -128,12 +164,37 @@
 			</form>
 		</section>
 
-		<!-- ── Item Tabs ──────────────────────────────────────────────────── -->
+		<!-- ── Item Tabs ──────────────────────────────────────────────────────── -->
 		<section class="admin-card" style="margin-top:32px">
-			<h2 class="admin-card__title">Food Items</h2>
-			<p class="page-sub" style="margin-top:0">
-				Each enabled item appears in the homepage carousel. Disable to hide without deleting.
-			</p>
+			<div class="items-header">
+				<div>
+					<h2 class="admin-card__title" style="margin-bottom:4px">Food Items</h2>
+					<p class="page-sub" style="margin:0">
+						{data.items.length} of 15 items &mdash; min 3, max 15
+					</p>
+				</div>
+				<form
+					method="POST"
+					action="?/addItem"
+					use:enhance={() => {
+						addingItem = true;
+						return async ({ update }) => {
+							addingItem = false;
+							await update({ reset: false });
+							await invalidateAll();
+							activeTab = data.items.length - 1;
+						};
+					}}
+				>
+					<button type="submit" class="btn-add" disabled={!canAddItem || addingItem}>
+						{addingItem ? 'Adding…' : '+ Add Item'}
+					</button>
+				</form>
+			</div>
+
+			{#if form?.addError}
+				<p class="alert alert--error">{form.addError}</p>
+			{/if}
 
 			<div class="tab-bar" role="tablist">
 				{#each data.items as itemData, i}
@@ -147,8 +208,8 @@
 					>
 						<span
 							class="tab-indicator"
-							class:tab-indicator--on={items[i].isEnabled}
-							title={items[i].isEnabled ? 'Enabled' : 'Disabled'}
+							class:tab-indicator--on={items[i]?.isEnabled}
+							title={items[i]?.isEnabled ? 'Enabled' : 'Disabled'}
 						></span>
 						Item {itemData.sortOrder}
 					</button>
@@ -169,21 +230,52 @@
 					<div class="panel-header">
 						<div class="panel-header__left">
 							<h3 class="panel-title">Item {itemData.sortOrder}</h3>
-							{#if !item.isEnabled}
+							{#if !item?.isEnabled}
 								<span class="panel-disabled-badge">Hidden from site</span>
 							{/if}
 						</div>
-						<label class="toggle-label">
-							<input
-								type="checkbox"
-								class="toggle-checkbox"
-								bind:checked={item.isEnabled}
-								aria-label="Enable item {itemData.sortOrder}"
-							/>
-							<span class="toggle-track"><span class="toggle-thumb"></span></span>
-							<span class="toggle-text">{item.isEnabled ? 'Enabled' : 'Disabled'}</span>
-						</label>
+						<div class="panel-header__right">
+							<label class="toggle-label">
+								<input
+									type="checkbox"
+									class="toggle-checkbox"
+									bind:checked={item.isEnabled}
+									aria-label="Enable item {itemData.sortOrder}"
+								/>
+								<span class="toggle-track"><span class="toggle-thumb"></span></span>
+								<span class="toggle-text">{item.isEnabled ? 'Enabled' : 'Disabled'}</span>
+							</label>
+
+							<!-- Delete item -->
+							<form
+								method="POST"
+								action="?/deleteItem"
+								use:enhance={() => {
+									deletingItemId = itemData.id;
+									return async ({ update }) => {
+										deletingItemId = null;
+										await update({ reset: false });
+										await invalidateAll();
+										if (activeTab >= data.items.length - 1) activeTab = Math.max(0, data.items.length - 2);
+									};
+								}}
+							>
+								<input type="hidden" name="id" value={itemData.id} />
+								<button
+									type="submit"
+									class="btn-delete"
+									disabled={!canDeleteItem || deletingItemId === itemData.id}
+									title={canDeleteItem ? 'Remove this item' : 'Cannot remove — minimum 3 items'}
+								>
+									{deletingItemId === itemData.id ? 'Removing…' : 'Remove'}
+								</button>
+							</form>
+						</div>
 					</div>
+
+					{#if form?.deleteError && deletingItemId === itemData.id}
+						<p class="alert alert--error">{form.deleteError}</p>
+					{/if}
 
 					<form
 						method="POST"
@@ -293,6 +385,71 @@
 		color: #111;
 	}
 
+	/* ── Visibility switch card ── */
+	.visibility-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.visibility-info {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.visibility-label {
+		font-size: 15px;
+		font-weight: 700;
+		color: #111;
+	}
+
+	.visibility-hint {
+		font-size: 13px;
+		color: #888;
+	}
+
+	/* ── Items header ── */
+	.items-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+		margin-bottom: 20px;
+	}
+
+	.btn-add {
+		background: #111;
+		color: #fff;
+		border: none;
+		border-radius: 4px;
+		padding: 8px 18px;
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+
+	.btn-add:disabled { opacity: 0.45; cursor: default; }
+	.btn-add:hover:not(:disabled) { background: #333; }
+
+	.btn-delete {
+		background: transparent;
+		color: #a6262f;
+		border: 1.5px solid #a6262f;
+		border-radius: 4px;
+		padding: 5px 12px;
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.btn-delete:disabled { opacity: 0.4; cursor: default; }
+	.btn-delete:hover:not(:disabled) { background: #a6262f; color: #fff; }
+
 	.field-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -375,9 +532,12 @@
 		align-items: center;
 		justify-content: space-between;
 		margin-bottom: 20px;
+		gap: 12px;
+		flex-wrap: wrap;
 	}
 
 	.panel-header__left { display: flex; align-items: center; gap: 12px; }
+	.panel-header__right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 	.panel-title { font-size: 16px; font-weight: 700; margin: 0; }
 
 	.panel-disabled-badge {

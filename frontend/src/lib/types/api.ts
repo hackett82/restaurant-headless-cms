@@ -135,6 +135,7 @@ export interface CarouselSlideDto {
 
 export interface LtoSectionDto {
 	id: number;
+	isEnabled: boolean;
 	title: string;
 	subheadLine1: string;
 	subheadLine2: string;
