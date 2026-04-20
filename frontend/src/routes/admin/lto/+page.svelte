@@ -67,28 +67,8 @@
 			individual food items.
 		</p>
 
-		<!-- ── Section Visibility Switch ─────────────────────────────────────── -->
+		<!-- ── Section Header Form (includes visibility toggle) ─────────────── -->
 		<section class="admin-card">
-			<div class="visibility-row">
-				<div class="visibility-info">
-					<span class="visibility-label">Section Visibility</span>
-					<span class="visibility-hint">When off, the entire LTO section is hidden from the homepage.</span>
-				</div>
-				<label class="toggle-label">
-					<input
-						type="checkbox"
-						class="toggle-checkbox"
-						bind:checked={section.isEnabled}
-						aria-label="Enable LTO section"
-					/>
-					<span class="toggle-track"><span class="toggle-thumb"></span></span>
-					<span class="toggle-text">{section.isEnabled ? 'Visible' : 'Hidden'}</span>
-				</label>
-			</div>
-		</section>
-
-		<!-- ── Section Header Form ────────────────────────────────────────────── -->
-		<section class="admin-card" style="margin-top:16px">
 			<h2 class="admin-card__title">Section Header</h2>
 
 			<form
@@ -102,8 +82,25 @@
 					};
 				}}
 			>
-				<!-- Pass the current isEnabled state so it's saved with section header -->
-				<input type="hidden" name="isEnabled" value={String(section.isEnabled)} />
+				<!-- Visibility toggle — at the top of the form so it's always saved together -->
+				<div class="visibility-row" style="margin-bottom: 24px;">
+					<div class="visibility-info">
+						<span class="visibility-label">Section Visibility</span>
+						<span class="visibility-hint">When off, the entire LTO section is hidden from the homepage.</span>
+					</div>
+					<label class="toggle-label">
+						<input
+							type="checkbox"
+							class="toggle-checkbox"
+							name="isEnabled"
+							value="true"
+							bind:checked={section.isEnabled}
+							aria-label="Enable LTO section"
+						/>
+						<span class="toggle-track"><span class="toggle-thumb"></span></span>
+						<span class="toggle-text">{section.isEnabled ? 'Visible' : 'Hidden'}</span>
+					</label>
+				</div>
 
 				<div class="field-grid">
 					<div class="field field--full">

@@ -15,7 +15,10 @@ namespace pfchangs.Infrastructure.Migrations
                 table: "LtoSections",
                 type: "bit",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: true);
+
+            // Backfill any existing rows that received the wrong default.
+            migrationBuilder.Sql("UPDATE LtoSections SET IsEnabled = 1 WHERE IsEnabled = 0");
         }
 
         /// <inheritdoc />

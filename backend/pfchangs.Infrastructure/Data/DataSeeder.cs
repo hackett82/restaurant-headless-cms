@@ -172,28 +172,42 @@ public static class DataSeeder
 
     private static async Task SeedLtoAsync(AppDbContext db)
     {
-        if (await db.LtoSections.AnyAsync())
+        // ── Section (singleton row) ───────────────────────────────────────────
+        var section = await db.LtoSections.FirstOrDefaultAsync();
+        if (section is null)
+        {
+            db.LtoSections.Add(new LtoSection
+            {
+                IsEnabled = true,
+                Title = "Flavor in Bloom Menu",
+                SubheadLine1 = "Celebrate the season with P.F. Chang's, a limited-time menu inspired by cherry blossom season",
+                SubheadLine2 = "Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.",
+                UpdatedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
+        else if (!section.IsEnabled)
+        {
+            // Backfill: the AddLtoSectionIsEnabled migration used defaultValue: false,
+            // so any section row created before that migration will be hidden. Restore to visible.
+            section.IsEnabled = true;
+            await db.SaveChangesAsync();
+        }
+
+        // ── Items (8 default rows, seeded independently of the section) ───────
+        if (await db.LtoItems.AnyAsync())
             return;
 
-        db.LtoSections.Add(new LtoSection
-        {
-            Title = "Flavor in Bloom Menu",
-            SubheadLine1 = "Celebrate the season with P.F. Chang's, a limited-time menu inspired by cherry blossom season",
-            SubheadLine2 = "Fresh, vibrant flavors and delicate seasonal touches capture the spirit of renewal delivering a bright taste of spring in every bite.",
-            UpdatedAt = DateTime.UtcNow
-        });
-
         db.LtoItems.AddRange(
-            new LtoItem { SortOrder = 1, IsEnabled = true, Name = "Miso Lobster Dumplings",     ImageUrl = "/images/live/miso-lobster-dumpling-new.jpg",                                                                       OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 2, IsEnabled = true, Name = "Butternut Squash Dumplings", ImageUrl = "/images/live/butternut-squash-dumpling.jpg",                                                                       OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 3, IsEnabled = true, Name = "Mandarin Crunch Salad",      ImageUrl = "/images/live/mandarincrunchsalad.jpg",                                                                             OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 4, IsEnabled = true, Name = "Firecracker Shrimp",         ImageUrl = "/images/live/firecracker_shrimp_1200x800.jpg",                                                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 5, IsEnabled = true, Name = "Miso Glazed Salmon",         ImageUrl = "/images/live/misoglazedsalmon-1200x800213e2546-2aaf-40c0-a743-d6611637abf5.jpg",                                  OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 6, IsEnabled = true, Name = "Chicken With Broccoli",      ImageUrl = "/images/live/chicken_w_broccoli_1200x800.jpg",                                                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 7, IsEnabled = true, Name = "Banana Spring Rolls",        ImageUrl = "/images/live/banana-spring-rolls9a697d9f-ddc7-4685-ba6c-9d6e3678109c.jpg",                                       OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
-            new LtoItem { SortOrder = 8, IsEnabled = true, Name = "New York-Style Cheesecake",  ImageUrl = "/images/live/new-york-style-cheesecake34eab6d6-30a8-4153-b273-1cc4fbdea528.jpg",                                  OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" }
+            new LtoItem { SortOrder = 1, IsEnabled = true, Name = "Miso Lobster Dumplings",     ImageUrl = "/images/live/miso-lobster-dumpling-new.jpg",                                                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 2, IsEnabled = true, Name = "Butternut Squash Dumplings", ImageUrl = "/images/live/butternut-squash-dumpling.jpg",                                                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 3, IsEnabled = true, Name = "Mandarin Crunch Salad",      ImageUrl = "/images/live/mandarincrunchsalad.jpg",                                                                          OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 4, IsEnabled = true, Name = "Firecracker Shrimp",         ImageUrl = "/images/live/firecracker_shrimp_1200x800.jpg",                                                                 OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 5, IsEnabled = true, Name = "Miso Glazed Salmon",         ImageUrl = "/images/live/misoglazedsalmon-1200x800213e2546-2aaf-40c0-a743-d6611637abf5.jpg",                               OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 6, IsEnabled = true, Name = "Chicken With Broccoli",      ImageUrl = "/images/live/chicken_w_broccoli_1200x800.jpg",                                                                 OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 7, IsEnabled = true, Name = "Banana Spring Rolls",        ImageUrl = "/images/live/banana-spring-rolls9a697d9f-ddc7-4685-ba6c-9d6e3678109c.jpg",                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
+            new LtoItem { SortOrder = 8, IsEnabled = true, Name = "New York-Style Cheesecake",  ImageUrl = "/images/live/new-york-style-cheesecake34eab6d6-30a8-4153-b273-1cc4fbdea528.jpg",                               OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" }
         );
-
         await db.SaveChangesAsync();
     }
 }
