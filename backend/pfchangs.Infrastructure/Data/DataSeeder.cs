@@ -14,6 +14,7 @@ public static class DataSeeder
         await SeedPromotionsAsync(db);
         await SeedCarouselSlidesAsync(db);
         await SeedLtoAsync(db);
+        await SeedFoodCategoriesAsync(db);
     }
 
     private static async Task SeedHomePageAsync(AppDbContext db)
@@ -202,6 +203,95 @@ public static class DataSeeder
             new LtoItem { SortOrder = 7, IsEnabled = true, Name = "Banana Spring Rolls",        ImageUrl = "/images/live/banana-spring-rolls9a697d9f-ddc7-4685-ba6c-9d6e3678109c.jpg",                                    OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" },
             new LtoItem { SortOrder = 8, IsEnabled = true, Name = "New York-Style Cheesecake",  ImageUrl = "/images/live/new-york-style-cheesecake34eab6d6-30a8-4153-b273-1cc4fbdea528.jpg",                               OrderNowUrl = "https://order.pfchangs.com/", SeeDetailsUrl = "/menu" }
         );
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedFoodCategoriesAsync(AppDbContext db)
+    {
+        // ── Appetizers ────────────────────────────────────────────────────────
+        // Content sourced from recon/appetizers-page-notes.md (live site, 2026-04-27).
+        // Items 1-2 are also LTO items; they belong to Appetizers as their canonical FoodCategory.
+        if (await db.FoodCategories.AnyAsync(c => c.Slug == "appetizers"))
+            return;
+
+        var appetizers = new FoodCategory
+        {
+            Name = "Appetizers",
+            Slug = "appetizers",
+            Description = "The perfect start to every meal at P.F. Chang's. Try our famous Chang's Chicken Lettuce Wraps or add a little spice to your meal with the Dynamite Shrimp.",
+            IsVisible = true,
+            SortOrder = 1,
+            UpdatedAt = DateTime.UtcNow,
+            Items = new List<FoodItem>
+            {
+                new() { SortOrder = 1,  IsVisible = true, IsNew = true,  IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Miso Lobster Dumplings",       Slug = "miso-lobster-dumplings",
+                    ImageUrl = "/images/live/miso-lobster-dumpling-new.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 2,  IsVisible = true, IsNew = true,  IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Butternut Squash Dumplings",   Slug = "butternut-squash-dumplings",
+                    ImageUrl = "/images/live/butternut-squash-dumpling.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 3,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Veggie Spring Rolls",          Slug = "veggie-spring-rolls",
+                    ImageUrl = "/images/live/vegetable_spring_rolls_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 4,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = true,  HasGlutenFreeOption = true,  IsRawItem = false,
+                    Name = "Chang's Lettuce Wraps",        Slug = "changs-lettuce-wraps",
+                    ImageUrl = "/images/live/chicken-lettuce-wraps-new.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 5,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = true,  HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Edamame",                      Slug = "edamame",
+                    ImageUrl = "/images/live/edamame-1200x800dbef9f14-40fc-4cdc-a6ad-ea230154975d.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 6,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Crispy Green Beans",           Slug = "crispy-green-beans",
+                    ImageUrl = "/images/live/crispygreenbeans-1200x800f57761e2-2fa2-4583-8d5e-c048e2c811c1.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 7,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Pork Egg Rolls",               Slug = "pork-egg-rolls",
+                    ImageUrl = "/images/live/pork_egg_rolls_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 8,  IsVisible = true, IsNew = false, IsSpicy = true,  IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Dynamite Shrimp",              Slug = "dynamite-shrimp",
+                    ImageUrl = "/images/live/dynamiteshrimp-1200x800471afeff-6d74-45fa-9d79-c2c69b320326.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 9,  IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Pork Dumplings",               Slug = "pork-dumplings",
+                    ImageUrl = "/images/live/pork_dumplings_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 10, IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Shrimp Dumplings",             Slug = "shrimp-dumplings",
+                    ImageUrl = "/images/live/shrimp_dumplings_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 11, IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Crab Wontons",                 Slug = "crab-wontons",
+                    ImageUrl = "/images/live/crab_wontons_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 12, IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "BBQ Pork Spare Ribs",          Slug = "bbq-pork-spare-ribs",
+                    ImageUrl = "/images/live/bbq_pork_spare_ribs_1200x800.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+
+                new() { SortOrder = 13, IsVisible = true, IsNew = false, IsSpicy = false, IsVegetarian = false, HasGlutenFreeOption = false, IsRawItem = false,
+                    Name = "Northern-Style Pork Spare Ribs", Slug = "northern-style-pork-spare-ribs",
+                    ImageUrl = "/images/live/northernstylespareribs-1200x8004171133c-9df6-48ae-8155-71eaf43ec282.jpg",
+                    OloUrl = "https://pfchangsmenu.olo.com/", UpdatedAt = DateTime.UtcNow },
+            }
+        };
+
+        db.FoodCategories.Add(appetizers);
         await db.SaveChangesAsync();
     }
 }

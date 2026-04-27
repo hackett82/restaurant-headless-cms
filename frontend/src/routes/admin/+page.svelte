@@ -35,6 +35,13 @@
 				</div>
 				<a href="/admin/lto" class="page-card__link">Edit →</a>
 			</li>
+			<li class="page-card">
+				<div class="page-card__info">
+					<span class="page-card__name">Food Categories</span>
+					<span class="page-card__slug">Manage /menu/[slug] pages and their food items</span>
+				</div>
+				<a href="/admin/food-categories" class="page-card__link">Manage →</a>
+			</li>
 		</ul>
 
 		<h2 class="section-heading">Tools</h2>

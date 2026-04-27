@@ -38,37 +38,24 @@ It never imports from `PFChangs.Infrastructure`, never uses EF Core, and never
 holds a database connection string. All data loading goes through
 `src/lib/server/api.ts`, called from `+page.server.ts` or `+server.ts` only.
 
-### 2. All Olo Ordering API calls go through IOloService
-The .NET `OloService` in `PFChangs.Infrastructure` is the sole point of contact
-with the Olo Ordering API. Controllers never call the Olo API directly. The
-SvelteKit frontend never calls the Olo API directly. The only exception is Olo
-Pay JS card tokenization, which goes browser → Stripe iframe by design (PCI
-compliance requirement — routing card data through our servers would create PCI
-DSS liability).
-
-### 3. All Punchh calls go through IPunchhService
-`MockPunchhService` is registered when `Punchh:BaseUrl` is empty.
-`PunchhService` is registered when credentials are present. Neither controllers
-nor SvelteKit ever call the Punchh API directly.
-
-### 4. All email goes through IEmailService
+### 2. All email goes through IEmailService
 `NullEmailService` is registered when `Email:SmtpHost` is empty (the default).
 `SmtpEmailService` activates automatically when SMTP credentials are added to
 Key Vault. Never instantiate email services directly.
 
-### 5. JWT tokens stay server-side
+### 3. JWT tokens stay server-side
 The JWT issued by the .NET API is stored in an httpOnly SvelteKit session cookie.
 It is forwarded as `Authorization: Bearer {token}` from `+page.server.ts` only.
 It never reaches client-side JavaScript, localStorage, or any `.svelte` file.
 
-### 6. No secrets in source control
+### 4. No secrets in source control
 All secrets (JWT secret, Olo API key, Punchh credentials, SMTP password, Google
 Maps server key, PreviewSecret) live in Azure Key Vault in production and in
 `appsettings.Development.json` (gitignored) in local dev. The `.env` file in
 `/frontend` is also gitignored. Both `.env.example` and
 `appsettings.Example.json` are committed with placeholder values only.
 
-### 7. Never write EF Core migration files by hand
+### 5. Never write EF Core migration files by hand
 Always use `dotnet ef migrations add {PascalCaseName}` from `backend/`.
 Hand-written migrations compile but are silently skipped by the runtime migrator,
 corrupting database state in ways that are extremely difficult to diagnose.
@@ -133,8 +120,8 @@ instructions suggest it.
 ## Branch Strategy
 
 - `main` — always deployable; CI must pass before merge
-- `feat/{name}` — feature branches; short-lived; merge via PR
-- `fix/{name}` — bug fix branches
+- `feature/hackett/(story number)-{name}` — feature branches; short-lived; merge via PR
+- `fix//hackett/(story number)-{name}` — bug fix branches
 
 Agents working in parallel on different domains should work on separate feature
 branches to avoid merge conflicts.
@@ -192,7 +179,7 @@ were already open.
 
 On every push to any branch:
 1. `dotnet build /backend` — must produce zero errors and zero warnings
-2. `dotnet test /backend` — must pass with ≥70% line coverage on `PFChangs.Core`
+2. `dotnet test /backend` — must pass with ≥85% line coverage on `PFChangs.Core`
 3. `cd frontend && npm run check` — must produce zero TypeScript errors
 4. `cd frontend && npm run build` — must produce a clean production build
 

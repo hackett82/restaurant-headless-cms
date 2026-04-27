@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<CarouselSlide> CarouselSlides => Set<CarouselSlide>();
     public DbSet<LtoSection> LtoSections => Set<LtoSection>();
     public DbSet<LtoItem> LtoItems => Set<LtoItem>();
+    public DbSet<FoodCategory> FoodCategories => Set<FoodCategory>();
+    public DbSet<FoodItem> FoodItems => Set<FoodItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,6 +85,29 @@ public class AppDbContext : DbContext
             e.Property(i => i.ImageUrl).HasMaxLength(1000);
             e.Property(i => i.OrderNowUrl).HasMaxLength(500);
             e.Property(i => i.SeeDetailsUrl).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<FoodCategory>(e =>
+        {
+            e.HasKey(c => c.Id);
+            e.Property(c => c.Name).HasMaxLength(300).IsRequired();
+            e.Property(c => c.Slug).HasMaxLength(200).IsRequired();
+            e.Property(c => c.Description).HasMaxLength(1000);
+            e.HasIndex(c => c.Slug).IsUnique();
+            e.HasMany(c => c.Items)
+             .WithOne(i => i.Category)
+             .HasForeignKey(i => i.FoodCategoryId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FoodItem>(e =>
+        {
+            e.HasKey(i => i.Id);
+            e.Property(i => i.Name).HasMaxLength(300).IsRequired();
+            e.Property(i => i.Slug).HasMaxLength(200);
+            e.Property(i => i.Description).HasMaxLength(500);
+            e.Property(i => i.ImageUrl).HasMaxLength(1000);
+            e.Property(i => i.OloUrl).HasMaxLength(500);
         });
     }
 }

@@ -154,6 +154,42 @@ export interface LtoItemDto {
 	updatedAt: string;
 }
 
+export interface FoodCategorySummaryDto {
+	id: number;
+	name: string;
+	slug: string;
+	isVisible: boolean;
+	sortOrder: number;
+}
+
+export interface FoodCategoryDto {
+	id: number;
+	name: string;
+	slug: string;
+	description: string | null;
+	isVisible: boolean;
+	sortOrder: number;
+	items: FoodItemDto[];
+}
+
+export interface FoodItemDto {
+	id: number;
+	foodCategoryId: number;
+	name: string;
+	slug: string | null;
+	description: string | null;
+	imageUrl: string | null;
+	isSpicy: boolean;
+	isVegetarian: boolean;
+	hasGlutenFreeOption: boolean;
+	isNew: boolean;
+	isRawItem: boolean;
+	oloUrl: string | null;
+	sortOrder: number;
+	isVisible: boolean;
+	updatedAt: string;
+}
+
 export interface SeedCategoryStatus {
 	category: string;
 	status: 'seeded' | 'empty' | 'locked';

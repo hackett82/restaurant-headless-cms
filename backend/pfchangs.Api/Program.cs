@@ -58,6 +58,7 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<ISearchConfigRepository, SearchConfigRepository>();
 builder.Services.AddScoped<ICarouselSlideRepository, CarouselSlideRepository>();
 builder.Services.AddScoped<ILtoRepository, LtoRepository>();
+builder.Services.AddScoped<IFoodCategoryRepository, FoodCategoryRepository>();
 
 // Services
 builder.Services.AddScoped<IJwtService, JwtService>();

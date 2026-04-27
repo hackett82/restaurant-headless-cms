@@ -9,7 +9,10 @@ import type {
 	SeedStatusDto,
 	CarouselSlideDto,
 	LtoSectionDto,
-	LtoItemDto
+	LtoItemDto,
+	FoodCategorySummaryDto,
+	FoodCategoryDto,
+	FoodItemDto
 } from '$lib/types/api';
 import { ApiError } from '$lib/types/api';
 import type { AuthConfigDto, LocalSessionDto, AadSessionDto } from '$lib/types/auth';
@@ -345,6 +348,134 @@ export async function addLtoItem(token: string): Promise<LtoItemDto> {
 
 export async function deleteLtoItem(id: number, token: string): Promise<void> {
 	await apiFetch<null>(`/api/lto/items/${id}`, { method: 'DELETE' }, token);
+}
+
+// ─── Food Categories ──────────────────────────────────────────────────────────
+
+export async function fetchFoodCategories(
+	token?: string | null
+): Promise<FoodCategorySummaryDto[]> {
+	return apiFetch<FoodCategorySummaryDto[]>('/api/food-categories', {}, token);
+}
+
+export async function fetchFoodCategory(slug: string): Promise<FoodCategoryDto | null> {
+	try {
+		return await apiFetch<FoodCategoryDto>(
+			`/api/food-categories/${encodeURIComponent(slug)}`
+		);
+	} catch (err) {
+		if (err instanceof ApiError && err.status === 404) return null;
+		throw err;
+	}
+}
+
+export async function fetchFoodCategoryById(
+	id: number,
+	token: string
+): Promise<FoodCategoryDto> {
+	return apiFetch<FoodCategoryDto>(`/api/food-categories/by-id/${id}`, {}, token);
+}
+
+export async function createFoodCategory(
+	data: {
+		name: string;
+		slug: string;
+		description: string | null;
+		isVisible: boolean;
+		sortOrder: number;
+	},
+	token: string
+): Promise<FoodCategorySummaryDto> {
+	return apiFetch<FoodCategorySummaryDto>(
+		'/api/food-categories',
+		{ method: 'POST', body: JSON.stringify(data) },
+		token
+	);
+}
+
+export async function updateFoodCategory(
+	id: number,
+	data: {
+		name: string;
+		slug: string;
+		description: string | null;
+		isVisible: boolean;
+		sortOrder: number;
+	},
+	token: string
+): Promise<FoodCategorySummaryDto> {
+	return apiFetch<FoodCategorySummaryDto>(
+		`/api/food-categories/${id}`,
+		{ method: 'PUT', body: JSON.stringify(data) },
+		token
+	);
+}
+
+export async function deleteFoodCategory(id: number, token: string): Promise<void> {
+	await apiFetch<null>(`/api/food-categories/${id}`, { method: 'DELETE' }, token);
+}
+
+export async function addFoodItem(
+	categoryId: number,
+	data: {
+		name: string;
+		slug: string | null;
+		description: string | null;
+		imageUrl: string | null;
+		isSpicy: boolean;
+		isVegetarian: boolean;
+		hasGlutenFreeOption: boolean;
+		isNew: boolean;
+		isRawItem: boolean;
+		oloUrl: string | null;
+		sortOrder: number;
+		isVisible: boolean;
+	},
+	token: string
+): Promise<FoodItemDto> {
+	return apiFetch<FoodItemDto>(
+		`/api/food-categories/${categoryId}/items`,
+		{ method: 'POST', body: JSON.stringify(data) },
+		token
+	);
+}
+
+export async function updateFoodItem(
+	categoryId: number,
+	itemId: number,
+	data: {
+		name: string;
+		slug: string | null;
+		description: string | null;
+		imageUrl: string | null;
+		isSpicy: boolean;
+		isVegetarian: boolean;
+		hasGlutenFreeOption: boolean;
+		isNew: boolean;
+		isRawItem: boolean;
+		oloUrl: string | null;
+		sortOrder: number;
+		isVisible: boolean;
+	},
+	token: string
+): Promise<FoodItemDto> {
+	return apiFetch<FoodItemDto>(
+		`/api/food-categories/${categoryId}/items/${itemId}`,
+		{ method: 'PUT', body: JSON.stringify(data) },
+		token
+	);
+}
+
+export async function deleteFoodItem(
+	categoryId: number,
+	itemId: number,
+	token: string
+): Promise<void> {
+	await apiFetch<null>(
+		`/api/food-categories/${categoryId}/items/${itemId}`,
+		{ method: 'DELETE' },
+		token
+	);
 }
 
 // ─── Seed validation ──────────────────────────────────────────────────────────
