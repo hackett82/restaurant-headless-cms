@@ -1,6 +1,6 @@
-# PF Chang's Website Clone
+# Restaurant Website Clone
 
-A functional structural clone of pfchangs.com built with SvelteKit (TypeScript) and .NET 9 C# Web API. Headless CMS for page and promotion content, Olo ordering integration, PAR Punchh loyalty, and Azure App Service deployment.
+Originally a functional structural clone of pfchangs.com built with SvelteKit (TypeScript) and .NET 9 C# Web API. Headless CMS for page and promotion content, Olo ordering integration, PAR Punchh loyalty, and Azure App Service deployment.
 
 > **Pipeline badge** — after completing the one-time Azure DevOps setup in [`.azure/PIPELINE_SETUP.md`](.azure/PIPELINE_SETUP.md), replace this line with the badge snippet from Azure DevOps → Pipelines → your pipeline → ⋯ → Status badge.
 
